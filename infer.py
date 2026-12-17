@@ -8,18 +8,20 @@ The prompt layout is the one the bridge was trained on:
 
 Examples
     # answer a spoken question or instruction (no text prompt at all)
-    python infer.py --bridge runs/p2d/best_bridge.pt question.wav
+    python infer.py question.wav
 
     # transcribe, letting the model work out the language from the audio
-    python infer.py --bridge runs/p2d/best_bridge.pt --task transcribe clip1.wav clip2.wav
+    python infer.py --task transcribe clip1.wav clip2.wav
 
     # transcribe, naming the language (slightly more accurate)
-    python infer.py --bridge runs/p2d/best_bridge.pt --task transcribe --lang Hindi clip.wav
+    python infer.py --task transcribe --lang Hindi clip.wav
 
     # any text before / after the audio
-    python infer.py --bridge runs/p2d/best_bridge.pt --prefix "Summarise this in one line: " clip.wav
+    python infer.py --prefix "Summarise this in one line: " clip.wav
 
 Models
+    --bridge     hub id (default Nikhil-kumar22/indic-ultravox-bridge, the Phase 2d bridge),
+                 a .safetensors file, or a training checkpoint (best_bridge.pt / last.pt)
     --krutrim    local folder or hub id (default krutrim-ai-labs/Krutrim-1-instruct)
     --conformer  IndicConformer.nemo, a folder with model_config.yaml + model_weights.ckpt,
                  or a hub id (default ai4bharat/IndicConformer, a gated repo: accept its terms
@@ -42,7 +44,8 @@ TRANSCRIBE_BLIND = "Repeat the following text, without any explanation: "
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("audio", nargs="+", help="audio files (wav, flac, mp3, ...)")
-ap.add_argument("--bridge", required=True, help="trained bridge weights (best_bridge.pt or a last.pt checkpoint)")
+ap.add_argument("--bridge", default="Nikhil-kumar22/indic-ultravox-bridge",
+                help="hub id, a .safetensors file, or a training checkpoint (best_bridge.pt / last.pt)")
 ap.add_argument("--task", choices=["answer", "transcribe"], default="answer",
                 help="answer: the audio is the whole prompt; transcribe: ask for an exact transcript")
 ap.add_argument("--lang", choices=LANGUAGES, help="with --task transcribe: name the language in the prompt")
@@ -167,9 +170,19 @@ class UltravoxBridge(nn.Module):
         return self.proj_2(self.mid_norm(self.act(self.proj_1(self.pre_norm(x)))))
 
 
+def bridge_state(spec):
+    p = Path(spec).expanduser()
+    if not p.is_file():  # hub id
+        p = Path(huggingface_hub.hf_hub_download(spec, "model.safetensors", local_files_only=args.offline))
+    if p.suffix == ".safetensors":
+        from safetensors.torch import load_file
+        return load_file(str(p))
+    sd = torch.load(p, map_location="cpu", weights_only=False)  # a training checkpoint: trusted local file only
+    return sd.get("bridge", sd)  # also accepts a training last.pt
+
+
 bridge = UltravoxBridge()
-bsd = torch.load(args.bridge, map_location="cpu", weights_only=False)
-bridge.load_state_dict(bsd.get("bridge", bsd), strict=True)  # also accepts a training last.pt
+bridge.load_state_dict(bridge_state(args.bridge), strict=True)
 bridge.to(device).float().eval()
 
 # ─────────────────────────── Krutrim-1-instruct ───────────────────────────

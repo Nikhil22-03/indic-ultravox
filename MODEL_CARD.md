@@ -1,5 +1,4 @@
 ---
-# DRAFT model card. Code licence: MIT (LICENSE); weights: Krutrim Community License 1.0.
 language: [hi, bn, gu, mr, pa, kn, te, ml, ta]
 tags: [speech, audio-language-model, ultravox, indic, asr, spoken-question-answering]
 base_model:
@@ -12,6 +11,7 @@ datasets:
   - ai4bharat/indic-instruct-data-v0.1
 # The bridge weights are a derivative of Krutrim-1-instruct (trained to match its outputs), so they
 # follow the Krutrim Community License: research, academic and personal use only.
+pipeline_tag: audio-text-to-text
 license: other
 license_name: krutrim-community-license-agreement-version-1.0
 license_link: https://huggingface.co/krutrim-ai-labs/Krutrim-1-instruct/blob/main/LICENSE.md
@@ -22,6 +22,11 @@ license_link: https://huggingface.co/krutrim-ai-labs/Krutrim-1-instruct/blob/mai
 Indic Ultravox lets the Krutrim-1-instruct 7B chat model take **spoken audio in nine Indian
 languages** as its prompt. It can answer a spoken question, follow a spoken instruction, or
 transcribe the audio when asked to.
+
+- **Weights:** [huggingface.co/Nikhil-kumar22/indic-ultravox-bridge](https://huggingface.co/Nikhil-kumar22/indic-ultravox-bridge)
+- **Code, training and evaluation:** [github.com/Nikhil22-03/indic-ultravox](https://github.com/Nikhil22-03/indic-ultravox)
+- **Built with Krutrim:** the bridge is a derivative of Krutrim-1-instruct and follows the
+  Krutrim Community License 1.0 (research and non-commercial use; see the end of this card).
 
 The model uses the [Ultravox](https://github.com/fixie-ai/ultravox) design:
 
@@ -202,27 +207,41 @@ word repetitions are written out less often (48% and 60%, down from 58% and 67%)
 
 ## How to use
 
-`infer.py` in the code repository loads the three parts and generates. It needs one GPU with
-about 20 GB free.
+The inference script is in the code repository,
+[github.com/Nikhil22-03/indic-ultravox](https://github.com/Nikhil22-03/indic-ultravox). It downloads
+this bridge, IndicConformer and Krutrim, and needs one GPU with about 20 GB free.
 
 ```bash
+git clone https://github.com/Nikhil22-03/indic-ultravox && cd indic-ultravox
+pip install -r requirements.txt
+huggingface-cli login   # IndicConformer is gated: accept its terms on the hub first
+
 # answer a spoken question or instruction (the audio is the whole prompt)
-python infer.py --bridge best_bridge.pt question.wav
+python infer.py question.wav
 
 # transcribe; the model works out the language from the audio
-python infer.py --bridge best_bridge.pt --task transcribe clip.wav
+python infer.py --task transcribe clip.wav
 
 # transcribe with the language named (slightly more accurate)
-python infer.py --bridge best_bridge.pt --task transcribe --lang Tamil clip.wav
+python infer.py --task transcribe --lang Tamil clip.wav
 ```
 
-- **Models:** by default Krutrim and IndicConformer come from the Hugging Face hub.
-  IndicConformer is gated, so accept its terms and run `huggingface-cli login` first. Use
-  `--krutrim` and `--conformer` for local copies, and `--offline` to stay off the network.
+- **Bridge:** `--bridge` defaults to this repository (`Nikhil-kumar22/indic-ultravox-bridge`). It
+  also takes a local `.safetensors` file or a training checkpoint.
+- **Other models:** use `--krutrim` and `--conformer` for local copies, and `--offline` to stay off
+  the network.
 - **Decoding:** generation is greedy with repetition penalty 1.1, the settings the evaluation
   used.
 - **Cache setting:** Krutrim's `generation_config.json` turns the KV cache off; the script turns
   it back on.
+
+### Files
+
+| File | Contents |
+|---|---|
+| `model.safetensors` | the bridge weights (80.2M parameters, fp32, 321 MB) |
+| `config.json` | bridge shape: encoder dim 1024, stack factor 2, hidden 18432, LLM dim 4608 |
+| `LICENSE.md` | the Krutrim Community License Agreement 1.0, which these weights follow |
 
 ## Licences and attribution
 
@@ -259,7 +278,7 @@ reading text.
 explicit permission". The question audio and the stutter test set were made by cloning
 reference voices taken from Kathbath recordings. Kathbath speakers consented to their
 recordings being published as an open dataset, not specifically to voice cloning. For that
-reason the synthetic audio is not distributed. Only the trained bridge would be.
+reason the synthetic audio is not distributed. Only the trained bridge is.
 
 ### Citations
 
