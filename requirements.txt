@@ -1,0 +1,20 @@
+# Environment the results were produced with (Python 3.11, CUDA 12.1).
+torch==2.5.1
+torchaudio==2.5.1
+transformers==4.44.2
+accelerate==0.33.0
+huggingface_hub==0.36.2
+safetensors==0.8.0
+sentencepiece==0.2.1
+nemo_toolkit==1.23.0      # IndicConformer encoder
+omegaconf==2.3.0
+PyYAML==6.0.3
+datasets==2.19.1
+numpy==1.26.4
+soundfile==0.14.0
+librosa==0.11.0
+einops==0.8.2
+jiwer==4.0.0
+tqdm==4.68.3
+bitsandbytes==0.49.2      # Phase 1 notebook only (8-bit AdamW)
+# IndicF5 (tts/) runs in its own environment: see tts/setup_indicf5.sh

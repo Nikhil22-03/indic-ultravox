@@ -1,0 +1,20 @@
+#!/bin/bash
+#PBS -N uvx_eval_p2
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o eval/eval_phase2.log
+
+# Phase 2 evaluation (offline). BRIDGES: space-separated list; DATA: phase2_data.py output dir.
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+set -e  # a failed step must fail the job, so dependent (afterok) jobs do not start
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+BRIDGES=${BRIDGES:-"indic_ultravox_bridge_krutrim.pt runs/p2_v1/best_bridge.pt"}
+DATA=${DATA:-data/phase2_v1}
+EXTRA=${EXTRA:-}
+echo "host: $(hostname)  job: $PBS_JOBID  start: $(date)  bridges: $BRIDGES  data: $DATA"
+python eval/eval_phase2.py --bridges $BRIDGES --data "$DATA" $EXTRA
+echo "end: $(date)"

@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N uvx_p2_gen
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=12:00:00
+#PBS -j oe
+#PBS -o data/phase2_generate.log
+
+# Krutrim writes its own answers for the Phase 2 items (offline; the GPU node has no internet).
+# Resumable: re-submitting continues where responses.jsonl stopped.
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+set -e  # a failed step must fail the job, so dependent (afterok) jobs do not start
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+OUT=${OUT:-data/phase2_v1}
+echo "host: $(hostname)  job: $PBS_JOBID  start: $(date)  out: $OUT  limit: ${LIMIT:-0}"
+if [ -n "${SELECT_ARGS+x}" ]; then python data/phase2_data.py select --out "$OUT" $SELECT_ARGS; fi
+python data/phase2_data.py generate --out "$OUT" --limit "${LIMIT:-0}"
+python data/phase2_data.py merge --out "$OUT"
+echo "end: $(date)"

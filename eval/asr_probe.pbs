@@ -1,0 +1,15 @@
+#!/bin/bash
+#PBS -N uvx_asr_probe
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o eval/asr_probe.log
+# Why does Phase 2 transcription run on? Teacher's own text behaviour + repetition penalty on/off.
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+set -e
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+python eval/eval_phase2.py --bridges runs/p2_v1/best_bridge.pt --only-asr --asr-teacher --asr-per-lang 20 --blind-per-lang 10 --rep-penalty 1.0 --no-judge --out eval/asr_probe_rp10
+python eval/eval_phase2.py --bridges runs/p2_v1/best_bridge.pt --only-asr --asr-per-lang 20 --blind-per-lang 10 --rep-penalty 1.1 --no-judge --out eval/asr_probe_rp11

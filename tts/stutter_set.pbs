@@ -1,0 +1,18 @@
+#!/bin/bash
+#PBS -N uvx_stutter
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=32gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o data/stutter_v1.log
+
+# IndicF5 voice-cloned spoken questions. Offline (GPU node has no internet); needs setup_indicf5.sh,
+# then the refs and questions stages, run once on the login node first. Resumable.
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+set -e  # a failed step must fail the job, so dependent (afterok) jobs do not start
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+echo "host: $(hostname)  job: $PBS_JOBID  start: $(date)  limit: ${LIMIT:-0}"
+envs/indicf5/bin/python tts/stutter_set.py synth
+echo "end: $(date)"

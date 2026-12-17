@@ -1,0 +1,20 @@
+#!/bin/bash
+#PBS -N uvx_p2c_train
+#PBS -q gpu
+#PBS -l select=1:ncpus=6:ngpus=1:mem=64gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o runs/phase2c_train.log
+
+# Phase 2: frozen Krutrim, bridge-only KL distillation. Offline (GPU node has no internet).
+# Resumable: re-submit with the same RUN to continue from RUN/last.pt. Policy cap for GPU jobs is 3 days.
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+DATA=data/phase2_v2
+RUN=runs/p2c
+EXTRA="--init-bridge=runs/p2b/best_bridge.pt --hard-tasks=transcribe,transcribe_blind --lr=5e-5 --warmup=50 --max-steps=600 --eval-every=200"
+echo "host: $(hostname)  job: $PBS_JOBID  start: $(date)  data: $DATA  run: $RUN  extra: $EXTRA"
+python train/phase2_train.py --data "$DATA" --run "$RUN" $EXTRA
+echo "end: $(date)"

@@ -1,0 +1,27 @@
+bridge: runs/p2c/best_bridge.pt
+set                                   n     WER     CER  script   echo  chrF-t  judge  j-tch
+demo prompts (student | teacher):
+stuttered speech (each type vs its fluent controls, same sentences + voices):
+  statements     n  WER-fluent  control  WER-verbatim   kept  dropped  lost  truncated
+  part_word     71       31.8%    18.6%         31.8%    58%      32%   10%     1% (ctl 1%)
+  word_rep      72       28.1%    14.8%         20.0%    67%      14%   19%     0% (ctl 0%)
+  filler        72       22.5%    13.6%         23.5%    12%      56%   32%     0% (ctl 0%)
+  block         71       17.6%    17.9%             -      -        -     -     0% (ctl 0%)
+  questions      n  chrF-teacher  control   echo  ctl echo  script
+  part_word     43          42.7     44.2    19%       14%     95%
+  word_rep      41          46.5     48.2    22%       17%     98%
+  filler        42          40.5     43.8    10%       10%     98%
+  block         42          40.7     42.9    14%       10%     95%
+  examples (verbatim | model):
+   [part_word/hindi] फि- फि- फि- फिलहाल एजेंसी ने निम्न निवेश ग्रेड दे रखा है
+      -> फी फी फी फिलहाल एजेंसी ने निम्न निवेश ग्रेड दे रखा है  (kept)
+   [part_word/hindi] के- के- केस दर्ज कर पुलिस मामले की जांच कर रही है
+      -> के के केस दर्ज कर पुलिस मामले की जांच कर रही है  (kept)
+   [word_rep/hindi] इसके इसके लिए आम लोगों से सुझाव एवं प्रतिक्रिया मांगी गई है
+      -> इसके लिए आम लोगों से सुझाव एवं प्रतिक्रिया मांगी गई है  (dropped)
+   [word_rep/hindi] चीन में बहुत प्राचीन काल काल का क्रमबद्ध इतिहास सुरक्षित है
+      -> चीन में बहुत प्राचीनकाल का क्रमबद्ध इतिहास सुरक्षित है  (lost)
+   [filler/hindi] हेब्रोन में अं सबसे प्रसिद्ध ऐतिहासिक स्थल कुलपति की गुफा है
+      -> हेब्रोन में सबसे प्रसिद्ध ऐतिहासिक स्थल कुलपति की गुफा है।  (dropped)
+   [filler/hindi] खेल के क्षेत्र में अभयानंद अं ने चक दे बिहार का जुमला उछाल रखा है
+      -> खेल के क्षेत्र में अभयानंद और चकदे बिहार का जुमला उछाल रखा है  (lost)

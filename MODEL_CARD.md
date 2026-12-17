@@ -1,0 +1,179 @@
+---
+# DRAFT model card. Items marked [TODO] need checking before any upload.
+language: [hi, bn, gu, mr, pa, kn, te, ml, ta]
+tags: [speech, audio-language-model, ultravox, indic, asr, spoken-question-answering]
+base_model:
+  - krutrim-ai-labs/Krutrim-1-instruct   # [TODO] confirm exact hub id
+  - ai4bharat/indic-conformer-600m-multilingual   # [TODO] confirm exact hub id
+datasets:
+  - ai4bharat/kathbath
+license: other   # [TODO] decide; must respect the Krutrim Community License and the dataset licences
+---
+
+# Indic Ultravox: a speech bridge for Krutrim-1-instruct
+
+Indic Ultravox lets the Krutrim-1-instruct 7B chat model take **spoken audio in nine Indian
+languages** as its prompt. It can answer a spoken question, follow a spoken instruction, or
+transcribe the audio when asked to.
+
+The model uses the [Ultravox](https://github.com/fixie-ai/ultravox) design:
+
+```
+16 kHz audio ─► IndicConformer-600M encoder (frozen)
+            ─► bridge (this repo, 80M parameters, the only trained part)
+            ─► Krutrim-1-instruct 7B (frozen, unchanged)
+```
+
+The bridge turns encoder frames into vectors that Krutrim reads as if they were text tokens.
+Neither the encoder nor the LLM is modified, so Krutrim's own text behaviour is untouched.
+
+## What it can do
+
+| Use | How to prompt | Quality (details below) |
+|---|---|---|
+| Answer a spoken question | `<|USER|> [audio]\n<|RESPONSE|>\n` | Krutrim-as-judge rates 93% of answers acceptable (Krutrim reading the text: 94%) |
+| Transcribe, language named | `Repeat the following text, which is written in Hindi, as it is without any explanation: [audio]` | WER 7.2% (Hindi) to 26.6% (Tamil) |
+| Transcribe, language not named | `Repeat the following text, without any explanation: [audio]` | WER 8.5% (Hindi) to 28.7% (Tamil); output in the right script 97-100% of the time |
+| Stuttered speech | as above | answers as well as for fluent speech; transcripts keep 58-67% of sound and word repetitions |
+
+## Languages
+
+Hindi, Bengali, Gujarati, Marathi, Punjabi, Kannada, Telugu, Malayalam, Tamil.
+
+English audio is **out of scope**. The encoder was not trained on English, and English
+transcription WER is about 28%.
+
+## Training
+
+Only the bridge is trained. It took three stages, all on one shared NVIDIA L40:
+
+1. **Phase 1, alignment.** A freshly initialised bridge was trained so that Krutrim, given only
+   the audio, writes out its transcript followed by the stop token:
+   - Prompt layout: `[audio] transcript </s>`, with no instruction text.
+   - Loss: next-token cross-entropy on the transcript tokens.
+   - Data: Kathbath train in the 9 languages plus LibriSpeech clean train-100, sampled with
+     equal probability per dataset (954k clips available).
+   - Optimiser: 8-bit AdamW (bitsandbytes), constant lr 1e-4, gradient clipping at 1.0, fp16
+     autocast.
+   - Batching: micro-batch 8 × gradient accumulation 4 = 32 clips per update. Transcripts were
+     capped at 128 tokens.
+   - Validation: cross-entropy every 400 micro-batches on 100 validation batches; early
+     stopping with patience 5.
+   - Result: the best validation CE was 0.140 at micro-batch 6,000, which is 1,500 updates or
+     about 48k clips (5% of the pool). Training stopped at 8,000 micro-batches, about 1 h 38 min
+     on 2 × L40 (the encoder and the bridge on one GPU, Krutrim on the other).
+   - Validation CE fell slowly, from 1.18 to 1.14, until about micro-batch 2,000, then dropped
+     sharply to 0.38 at 2,400 and 0.20 at 3,200.
+2. **Phase 2, knowledge distillation (the Ultravox recipe).** The frozen Krutrim is both
+   teacher and student:
+   - The teacher reads the **text** transcript in the prompt.
+   - The student hears the **audio** in the same place.
+   - The bridge is trained so that the student's next-token distribution matches the
+     teacher's (KL divergence, temperature 2).
+   - The model therefore learns that audio should mean the same thing as the text, instead of
+     learning fixed answers.
+   - Run length: 4,756 steps, 14.5 h.
+3. **Phase 2b/2c, exact transcription.** On transcription prompts Krutrim itself (reading the
+   text) often adds "The text reads: …" or a translation, and KL copies that habit. For
+   transcription items only, the loss was changed to cross-entropy on the exact transcript and
+   stop token; all other items kept KL.
+   - 2b: 1,500 steps, 3.5 h.
+   - 2c: 600 steps, 1.8 h. This stage added prompts that do not name the language.
+
+### Data
+
+The training set is 76,075 items with 1,714 for validation, roughly balanced across the
+languages.
+
+| Task | Train items | Audio | Target |
+|---|---|---|---|
+| transcribe | 23,809 (half with no language named) | Kathbath train | exact transcript |
+| continue | 26,750 | Kathbath train | Krutrim's continuation of the transcript |
+| direct (bare audio as the prompt) | 16,911 | Kathbath train | Krutrim's reply to the transcript |
+| question | 8,605 | spoken questions synthesised with IndicF5 from Aya / Anudesh prompts | Krutrim's answer |
+
+Krutrim's replies were generated offline (temperature 0.7, top-p 0.9, up to 96 tokens). Replies
+that only repeated the prompt (10.3k) or were in the wrong script (3.5k) were dropped.
+
+The training set also contains English (LibriSpeech) items. They are not part of the
+supported languages.
+
+## Evaluation
+
+Every score below uses greedy decoding with repetition penalty 1.1. The test audio was never
+used in training.
+
+**Transcription:** WER on 50 Kathbath clips per language for the language-named prompt, and on
+30 per language for the prompt with no language.
+
+| | hi | bn | gu | mr | pa | kn | te | ml | ta |
+|---|---|---|---|---|---|---|---|---|---|
+| Language named | 7.2 | 13.8 | 10.8 | 11.7 | 12.8 | 18.4 | 18.6 | 25.3 | 26.6 |
+| Language not named | 8.5 | 12.0 | 17.4 | 10.3 | 13.7 | 17.7 | 16.8 | 25.3 | 28.7 |
+| Language not named, phrasing unseen in training | [TODO: jobs 32510/32511] | | | | | | | | |
+
+One of the three no-language phrasings used in training is the one tested in the second row. The
+third row uses phrasings the model never saw.
+
+**Answering:** 309 spoken questions (IndicF5 voices) and 150 real recordings used directly as
+the prompt.
+
+| | Krutrim reading the text | This model, hearing the audio |
+|---|---|---|
+| Spoken questions: judged acceptable (Krutrim as judge) | 94% | 93% |
+| Spoken questions: just repeats the question | n/a | 14% |
+| Spoken questions: answer in the language of the question | n/a | 97% |
+| Similarity to the teacher's answer (chrF, 0-100) | n/a | 45.3 |
+
+**Stuttered speech:** 457 synthetic pairs of a stuttered clip and the same sentence spoken
+fluently in the same voice.
+
+| Stutter type | WER (vs the fluent text) | WER on the fluent version | Stutter written out |
+|---|---|---|---|
+| part-word ("फि- फि- फिलहाल") | 31.8% | 18.6% | 58% |
+| repeated word | 28.1% | 14.8% | 67% |
+| filler ("अं") | 22.5% | 13.6% | 12% (mostly dropped) |
+| pause | 17.6% | 17.9% | n/a |
+
+Stuttered questions are answered about as well as their fluent versions (chrF 40-47 vs
+42-48).
+
+### Progress across stages
+
+| | Phase 1 | Phase 2 | Phase 2c (this release) |
+|---|---|---|---|
+| Spoken questions judged acceptable | 67% | 93% | 93% |
+| Repeats the question instead of answering | 78% | 15% | 14% |
+| Hindi transcription WER, language named | 12.6%* | 117% (adds translations) | 7.2% |
+
+\* Phase 1 was scored on a different sample of the same Kathbath test set.
+
+## Limitations
+
+- **English is not supported** (about 28% WER).
+- **Short or unusual words can be misheard**, and the answer then follows the wrong word. For
+  example, चाय ("tea") heard as शाय produced a milkshake recipe.
+- **Bare audio of a statement** (no question or instruction) is repeated back about 43% of the
+  time instead of being answered.
+- **Answers follow Krutrim's knowledge and safety behaviour**, including its mistakes. No
+  separate safety evaluation has been done.
+- **The stutter results come from synthetic speech only.** A recorded stuttered-speech test set
+  for Indian languages is still needed.
+- **Long answers are cut off in training.** Teacher replies were capped at 96 tokens, so only
+  15% of training replies were complete.
+
+## How to use
+
+[TODO] Add the inference script and a minimal example: load the encoder, the bridge and Krutrim,
+build `<|USER|> {prefix}[audio]{suffix}\n<|RESPONSE|>\n`, and call `generate(...)` with
+`use_cache=True`, because Krutrim's generation config sets `use_cache=false`.
+
+## Credits
+
+- **Base models:** AI4Bharat IndicConformer and Krutrim-1-instruct.
+- **Datasets:** AI4Bharat Kathbath; Aya / Anudesh prompts; question audio synthesised with
+  IndicF5.
+- **Method:** Ultravox (Fixie.ai).
+- **Compute:** trained on the BIT Mesra "Rachel" HPC.
+
+[TODO] Add each component's licence and citation.

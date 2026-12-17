@@ -1,0 +1,14 @@
+#!/bin/bash
+#PBS -N uvx_promptlab
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o data/prompt_lab.log
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+echo "host: $(hostname)  job: $PBS_JOBID  start: $(date)"
+python data/prompt_lab.py
+echo "end: $(date)"

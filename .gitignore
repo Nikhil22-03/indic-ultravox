@@ -1,0 +1,25 @@
+# weights and run outputs (weights go to the Hugging Face hub, not git)
+*.pt
+*.safetensors
+*.bin
+runs/
+offline_cache/
+# data and generated audio
+data/*/
+*.wav
+*.mp3
+*.flac
+*.arrow
+# logs and eval outputs (curated summaries live in results/)
+*.log
+eval/*/
+# environments and caches
+venv/
+envs/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# secrets
+.env
+*token*

@@ -1,0 +1,149 @@
+bridge: runs/p2b/best_bridge.pt
+set                                   n     WER     CER  script   echo  chrF-t  judge  j-tch
+asr_aware/bengali                    50   14.4%    3.0%    100%   nan%     nan   nan%   nan%
+asr_aware/english                    50   28.2%   18.9%    100%   nan%     nan   nan%   nan%
+asr_aware/gujarati                   50   10.7%    2.7%    100%   nan%     nan   nan%   nan%
+asr_aware/hindi                      50    7.4%    2.5%    100%   nan%     nan   nan%   nan%
+asr_aware/kannada                    50   19.6%    2.9%    100%   nan%     nan   nan%   nan%
+asr_aware/malayalam                  50   24.9%    4.2%    100%   nan%     nan   nan%   nan%
+asr_aware/marathi                    50   11.7%    2.7%    100%   nan%     nan   nan%   nan%
+asr_aware/punjabi                    50   12.4%    4.3%    100%   nan%     nan   nan%   nan%
+asr_aware/tamil                      50   25.0%    5.1%    100%   nan%     nan   nan%   nan%
+asr_aware/telugu                     50   20.1%    3.8%    100%   nan%     nan   nan%   nan%
+asr_blind/bengali                    30   49.7%   33.1%     83%   nan%     nan   nan%   nan%
+asr_blind/english                    30   26.2%   16.9%    100%   nan%     nan   nan%   nan%
+asr_blind/gujarati                   30   69.8%   58.5%     57%   nan%     nan   nan%   nan%
+asr_blind/hindi                      30   85.1%   97.2%     60%   nan%     nan   nan%   nan%
+asr_blind/kannada                    30   32.6%   14.3%     90%   nan%     nan   nan%   nan%
+asr_blind/malayalam                  30   36.9%    9.8%     97%   nan%     nan   nan%   nan%
+asr_blind/marathi                    30   30.6%   19.7%     83%   nan%     nan   nan%   nan%
+asr_blind/punjabi                    30   67.5%   61.8%     60%   nan%     nan   nan%   nan%
+asr_blind/tamil                      30  122.7%   75.7%     63%   nan%     nan   nan%   nan%
+asr_blind/telugu                     30   36.4%   21.7%     83%   nan%     nan   nan%   nan%
+demo/lang=english                   8.0    nan%    nan%    100%     0%    54.3    89%    98%
+demo/lang=hindi                     8.0    nan%    nan%    100%     0%    63.7    89%    89%
+demo/mms-demo                      16.0    nan%    nan%    100%     0%    59.0    89%    94%
+qa_direct/lang=bengali             15.0    nan%    nan%     93%    60%    42.0    91%    90%
+qa_direct/lang=english             15.0    nan%    nan%    100%    13%    40.5    88%    93%
+qa_direct/lang=gujarati            15.0    nan%    nan%     93%    80%    51.3    95%    95%
+qa_direct/lang=hindi               15.0    nan%    nan%     93%    40%    39.8    92%    96%
+qa_direct/lang=kannada             15.0    nan%    nan%     87%    60%    40.3    93%    91%
+qa_direct/lang=malayalam           15.0    nan%    nan%    100%    27%    48.4    95%    94%
+qa_direct/lang=marathi             15.0    nan%    nan%     93%    40%    44.2    97%    97%
+qa_direct/lang=punjabi             15.0    nan%    nan%    100%    47%    40.6    97%    94%
+qa_direct/lang=tamil               15.0    nan%    nan%    100%    60%    59.8    90%    92%
+qa_direct/lang=telugu              15.0    nan%    nan%     93%    33%    42.5    95%    95%
+qa_direct/real                    150.0    nan%    nan%     95%    46%    44.9    93%    94%
+qa_question/indicf5               309.0    nan%    nan%     97%    15%    45.7    92%    94%
+qa_question/lang=bengali           31.0    nan%    nan%     90%    16%    41.9    92%    93%
+qa_question/lang=gujarati          40.0    nan%    nan%     95%     2%    43.2    94%    94%
+qa_question/lang=hindi             40.0    nan%    nan%     98%    12%    48.0    91%    92%
+qa_question/lang=kannada           10.0    nan%    nan%    100%    10%    47.5    94%    96%
+qa_question/lang=malayalam         40.0    nan%    nan%    100%    38%    50.2    91%    93%
+qa_question/lang=marathi           28.0    nan%    nan%     96%    21%    47.1    92%    95%
+qa_question/lang=punjabi           40.0    nan%    nan%     98%     8%    46.1    94%    95%
+qa_question/lang=tamil             40.0    nan%    nan%     98%    18%    46.4    92%    96%
+qa_question/lang=telugu            40.0    nan%    nan%     98%     5%    41.7    91%    93%
+demo prompts (student | teacher):
+  Q: What is the capital of France?
+     student: The capital of France is Paris.
+     teacher: The capital of France is Paris.
+  Q: Who wrote Romeo and Juliet?
+     student: "Hoob Rugh Rang and Jewelite" is a combination of three words that may not have any direct meaning in English, but they could be related to different 
+     teacher: William Shakespeare wrote Romeo and Juliet.
+  Q: What is the largest planet in our solar system?
+     student: The largest planet in our solar system is Jupiter. It is the fifth planet from the Sun and by far the biggest in terms of volume, mass, and radius. Ju
+     teacher: The largest planet in our solar system is Jupiter. It is the fifth planet from the Sun and the largest of the four gas giants in our solar system, alo
+  Q: Tell me a fun fact about the moon.
+     student: Sure, I'd be happy to tell you about the moon! The moon is Earth's natural satellite and it plays a significant role in our lives. Here are some fun f
+     teacher: The moon has a special feature called "moon dust" or regolith, which is made up of tiny fragments of rocks and minerals. These particles were formed f
+  Q: Give me some tips for staying focused while studying.
+     student: Sure, here are some tips for staying focused and productive while working on a task:
+
+1. Set clear goals: Before starting any work, make sure you have
+     teacher: 1. Set clear goals: Before you start studying, set specific and achievable objectives for what you want to accomplish during your study session.
+
+2. B
+  Q: What's a good way to relax after a long day?
+     student: A good way to relax after a long day is by engaging in activities that help you unwind and destress. Here are some suggestions:
+
+1. Take a warm bath o
+     teacher: A good way to relax after a long day is by engaging in activities that help you unwind and destress. Here are some suggestions:
+
+1. Take a warm bath o
+  Q: Can you recommend a good movie to watch tonight?
+     student: As an AI, I don't have personal preferences or opinions. However, based on popular and critically acclaimed movies, here are a few recommendations for
+     teacher: As an AI, I don't have personal preferences. However, based on popular and critically acclaimed movies, you might consider watching "The Shawshank Red
+  Q: How do I make a cup of tea?
+     student: To make a cup of tea, follow these simple steps:
+
+1. Choose your preferred type of tea: There are many types of teas available such as black tea, gree
+     teacher: To make a cup of tea, follow these simple steps:
+
+1. Choose your preferred type of tea: There are many types of teas available such as black tea, gree
+  Q: भारत की राजधानी क्या है?
+     student: भारत की राजधानी नई दिल्ली है।
+     teacher: भारत की राजधानी नई दिल्ली है।
+  Q: सूरज हमारी पृथ्वी से कितनी दूर है?
+     student: सूरज हमारी पृथ्वी से लगभग 93 मिलियन मील (150 मिलियन किलोमीटर) दूर है। इस दूरी को खगोलीय इकाइयों में भी व्यक्त किया जा सकता है, जैसे कि प्रकाश-वर्ष। एक
+     teacher: सूरज हमारी पृथ्वी से लगभग 93 मिलियन मील (150 मिलियन किलोमीटर) दूर है। इस दूरी को खगोलीय इकाइयों में भी व्यक्त किया जा सकता है, जैसे कि प्रकाश-वर्ष, जो
+  Q: महात्मा गांधी का जन्म कब हुआ था?
+     student: महात्मा गांधी का जन्म 2 अक्टूबर, 1869 को हुआ था।
+     teacher: महात्मा गांधी का जन्म 2 अक्टूबर, 1869 को हुआ था।
+  Q: आज मौसम कैसा है?
+     student: मौसम कैसा है, यह जानने के लिए आप कई तरीकों से पता कर सकते हैं। यहां कुछ विधियाँ दी गई हैं:
+
+1. मौसम ऐप्स: अपने स्मार्टफोन पर मौसम ऐप डाउनलोड करके, आप 
+     teacher: To provide you with the current weather, I would need to know your location. However, if you are looking for a general description of the weather toda
+  Q: मुझे एक अच्छी किताब सुझाओ।
+     student: एक अच्छी किताब जो मैं सुझा सकता हूं वह है "द पावर ऑफ नाउ" जो एखर्ट टोले द्वारा लिखी गई है। यह पुस्तक वर्तमान क्षण में जीने, आंतरिक शांति और व्यक्तिगत 
+     teacher: यह एक कठिन काम हो सकता है क्योंकि विषय और लेखक की प्राथमिकताएं व्यक्ति से दूसरे तक भिन्न होती हैं। फिर भी, मैं आपको एक ऐसी किताब का सुझाव दूंगा जो कई 
+  Q: खुश रहने के कुछ तरीके बताओ।
+     student: 1. कृतज्ञता का अभ्यास करें: अपने जीवन में अच्छी चीजों पर ध्यान दें और उनके लिए आभार व्यक्त करें।
+
+2. नियमित रूप से व्यायाम करें: शारीरिक गतिविधि आपको 
+     teacher: 1. कृतज्ञता का अभ्यास करें: अपने जीवन में अच्छी चीजों पर ध्यान दें और उनके लिए आभार व्यक्त करें।
+
+2. नियमित रूप से व्यायाम करें: शारीरिक गतिविधि आपको 
+  Q: चाय कैसे बनाते हैं?
+     student: शाय बनाने की विधि:
+
+सामग्री:
+- 2 कप दूध (पूर्ण वसा)
+- 1/4 चम्मच वेनिला अर्क
+- 3 बड़े चम्मच चीनी
+- 1/2 छोटा चम्मच संघनित दूध (वैकल्पिक)
+- टॉपिंग के लिए
+     teacher: चाय बनाने की एक सरल विधि:
+
+सामग्री:
+- 2 चम्मच चाय की पत्ती (काली, हरी या अपनी पसंद की कोई भी)
+- 4 कप पानी
+- 1/2 नींबू (वैकल्पिक, स्वाद बढ़ाने और मदद क
+  Q: आज रात के लिए कोई अच्छी फिल्म बताओ।
+     student: आज रात के लिए एक अच्छी फिल्म हो सकती है "द शैशैंक रिडेम्पशन" (1994), जो एक महान ड्रामा और थ्रिलर फिल्म है। इसे स्टीवन स्पीलबर्ग द्वारा निर्देशित किया 
+     teacher: आज रात के लिए एक अच्छी फिल्म हो सकती है "द शैशैंक रिडेम्पशन" (1994), जो एक महान ड्रामा और क्राइम फिल्म है। इसे स्टीवन स्पीलबर्ग ने निर्देशित किया था, 
+stuttered speech (each type vs its fluent controls, same sentences + voices):
+  statements     n  WER-fluent  control  WER-verbatim   kept  dropped  lost  truncated
+  part_word     71       32.3%    19.7%         33.3%    51%      38%   11%     1% (ctl 1%)
+  word_rep      72       24.6%    14.6%         19.3%    57%      24%   19%     0% (ctl 0%)
+  filler        72       20.5%    14.0%         21.6%    14%      60%   26%     0% (ctl 0%)
+  block         71       18.5%    17.0%             -      -        -     -     0% (ctl 0%)
+  questions      n  chrF-teacher  control   echo  ctl echo  script
+  part_word     43          44.0     46.8    14%       16%     93%
+  word_rep      41          47.0     45.6    17%       12%     98%
+  filler        42          40.0     45.4    12%       10%     98%
+  block         42          39.7     42.6    12%       12%     93%
+  examples (verbatim | model):
+   [part_word/hindi] फि- फि- फि- फिलहाल एजेंसी ने निम्न निवेश ग्रेड दे रखा है
+      -> फीफीफीफिलहाल एजेंसी ने निम्न निवेश ग्रेड दे रखा है  (kept)
+   [part_word/hindi] के- के- केस दर्ज कर पुलिस मामले की जांच कर रही है
+      -> के के केस दर्ज कर पुलिस मामले की जांच कर रही है  (kept)
+   [word_rep/hindi] इसके इसके लिए आम लोगों से सुझाव एवं प्रतिक्रिया मांगी गई है
+      -> इसके लिए आम लोगों से सुझाव एवं प्रतिक्रिया मांगी गई है  (dropped)
+   [word_rep/hindi] चीन में बहुत प्राचीन काल काल का क्रमबद्ध इतिहास सुरक्षित है
+      -> चीन में बहुत प्राचीनकाल का क्रमबद्ध इतिहास सुरक्षित है  (lost)
+   [filler/hindi] हेब्रोन में अं सबसे प्रसिद्ध ऐतिहासिक स्थल कुलपति की गुफा है
+      -> हेब्रोन में सबसे प्रसिद्ध ऐतिहासिक स्थल कुलपति की गुफा है।  (dropped)
+   [filler/hindi] खेल के क्षेत्र में अभयानंद अं ने चक दे बिहार का जुमला उछाल रखा है
+      -> खेल के क्षेत्र में अभियानंद और चकदे बिहार का जुमला उछाल रखा है  (lost)

@@ -1,0 +1,18 @@
+#!/bin/bash
+#PBS -N uvx_eval_p1
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=03:00:00
+#PBS -j oe
+#PBS -o eval/eval_phase1.log
+
+# Phase 1 bridge evaluation (read-only on models and data; writes only to indic_ultravox/eval/).
+# The GPU node has no internet: everything is read from local disk, offline.
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+echo "host: $(hostname)  job: $PBS_JOBID  start: $(date)"
+nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv
+python eval/eval_phase1.py --out eval/phase1_$(date +%Y%m%d_%H%M)
+echo "end: $(date)"
