@@ -19,6 +19,7 @@ bridge weights are not released yet.
 |---|---|---|---|---|---|---|---|---|---|
 | Transcription WER, language named in the prompt | 7.2 | 13.8 | 10.8 | 11.7 | 12.8 | 18.4 | 18.6 | 25.3 | 26.6 |
 | Transcription WER, language not named | 8.5 | 12.0 | 17.4 | 10.3 | 13.7 | 17.7 | 16.8 | 25.3 | 28.7 |
+| Transcription WER, language not named, unseen phrasing | 6.7 | 14.0 | 11.0 | 15.3 | 13.0 | 18.6 | 17.7 | 24.9 | 23.7 |
 
 | Spoken questions (309, nine languages) | Phase 1 | Phase 2c |
 |---|---|---|

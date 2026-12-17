@@ -33,7 +33,7 @@ Neither the encoder nor the LLM is modified, so Krutrim's own text behaviour is 
 |---|---|---|
 | Answer a spoken question | `<|USER|> [audio]\n<|RESPONSE|>\n` | Krutrim-as-judge rates 93% of answers acceptable (Krutrim reading the text: 94%) |
 | Transcribe, language named | `Repeat the following text, which is written in Hindi, as it is without any explanation: [audio]` | WER 7.2% (Hindi) to 26.6% (Tamil) |
-| Transcribe, language not named | `Repeat the following text, without any explanation: [audio]` | WER 8.5% (Hindi) to 28.7% (Tamil); output in the right script 97-100% of the time |
+| Transcribe, language not named | `Repeat the following text, without any explanation: [audio]`, or a new phrasing | WER 6.7-10.6% (Hindi) to 23-29% (Tamil); output in the right script 97-100% of the time |
 | Stuttered speech | as above | answers as well as for fluent speech; transcripts keep 58-67% of sound and word repetitions |
 
 ## Languages
@@ -110,10 +110,19 @@ used in training.
 |---|---|---|---|---|---|---|---|---|---|
 | Language named | 7.2 | 13.8 | 10.8 | 11.7 | 12.8 | 18.4 | 18.6 | 25.3 | 26.6 |
 | Language not named | 8.5 | 12.0 | 17.4 | 10.3 | 13.7 | 17.7 | 16.8 | 25.3 | 28.7 |
-| Language not named, phrasing unseen in training | [TODO: jobs 32510/32511] | | | | | | | | |
+| Not named, unseen phrasing A | 6.7 | 14.0 | 11.0 | 15.3 | 13.0 | 18.6 | 17.7 | 24.9 | 23.7 |
+| Not named, unseen phrasing B | 10.6 | 13.8 | 12.9 | 12.9 | 13.5 | 19.1 | 16.6 | 24.7 | 23.1 |
 
-One of the three no-language phrasings used in training is the one tested in the second row. The
-third row uses phrasings the model never saw.
+The second row uses one of the three no-language phrasings seen in training (30 clips per
+language). Rows A and B use phrasings the model never saw (50 clips per language):
+
+- A: "Transcribe this audio exactly as spoken, without any explanation:"
+- B: "What does the speaker say? Write it down word for word:"
+
+Both unseen phrasings score as well as the seen one, with 98-100% of outputs in the right
+script. So the model works out the language from the audio rather than relying on one memorised
+prompt. With phrasing B, 2 of 450 outputs added a "The speaker says: … / In English, this
+translates to: …" wrapper; phrasing A produced none.
 
 **Answering:** 309 spoken questions (IndicF5 voices) and 150 real recordings used directly as
 the prompt.
