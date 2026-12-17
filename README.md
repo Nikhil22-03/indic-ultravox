@@ -16,6 +16,9 @@ under the Krutrim Community License 1.0. Any released bridge weights follow that
 (research and non-commercial use). See [MODEL_CARD.md](MODEL_CARD.md#licences-and-attribution)
 for every component's licence.
 
+**Licence:** the code is MIT ([LICENSE](LICENSE)). Model weights and third-party components are
+not covered by it; see above.
+
 **Status:** research in progress. A paper has been written and is not yet published. The
 bridge weights are not released yet.
 

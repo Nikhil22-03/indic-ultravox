@@ -1,5 +1,5 @@
 ---
-# DRAFT model card. Remaining [TODO]: the inference script, and a licence for the code.
+# DRAFT model card. Remaining [TODO]: the inference script. Code licence: MIT (LICENSE); weights: Krutrim licence.
 language: [hi, bn, gu, mr, pa, kn, te, ml, ta]
 tags: [speech, audio-language-model, ultravox, indic, asr, spoken-question-answering]
 base_model:
