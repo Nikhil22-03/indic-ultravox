@@ -10,6 +10,12 @@ Indian languages and it answers, follows the instruction, or transcribes what yo
 Only the bridge is trained. It learns to turn speech into vectors that Krutrim reads as if they
 were the typed text, following the [Ultravox](https://github.com/fixie-ai/ultravox) recipe.
 
+**Built with Krutrim.** This project builds on
+[Krutrim-1-instruct](https://huggingface.co/krutrim-ai-labs/Krutrim-1-instruct) by Krutrim, used
+under the Krutrim Community License 1.0. Any released bridge weights follow that licence
+(research and non-commercial use). See [MODEL_CARD.md](MODEL_CARD.md#licences-and-attribution)
+for every component's licence.
+
 **Status:** research in progress. A paper has been written and is not yet published. The
 bridge weights are not released yet.
 

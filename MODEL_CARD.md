@@ -1,13 +1,20 @@
 ---
-# DRAFT model card. Items marked [TODO] need checking before any upload.
+# DRAFT model card. Remaining [TODO]: the inference script, and a licence for the code.
 language: [hi, bn, gu, mr, pa, kn, te, ml, ta]
 tags: [speech, audio-language-model, ultravox, indic, asr, spoken-question-answering]
 base_model:
-  - krutrim-ai-labs/Krutrim-1-instruct   # [TODO] confirm exact hub id
-  - ai4bharat/indic-conformer-600m-multilingual   # [TODO] confirm exact hub id
+  - krutrim-ai-labs/Krutrim-1-instruct
+  - ai4bharat/IndicConformer
 datasets:
   - ai4bharat/kathbath
-license: other   # [TODO] decide; must respect the Krutrim Community License and the dataset licences
+  - openslr/librispeech_asr
+  - CohereForAI/aya_dataset
+  - ai4bharat/indic-instruct-data-v0.1
+# The bridge weights are a derivative of Krutrim-1-instruct (trained to match its outputs), so they
+# follow the Krutrim Community License: research, academic and personal use only.
+license: other
+license_name: krutrim-community-license-agreement-version-1.0
+license_link: https://huggingface.co/krutrim-ai-labs/Krutrim-1-instruct/blob/main/LICENSE.md
 ---
 
 # Indic Ultravox: a speech bridge for Krutrim-1-instruct
@@ -177,12 +184,54 @@ Stuttered questions are answered about as well as their fluent versions (chrF 40
 build `<|USER|> {prefix}[audio]{suffix}\n<|RESPONSE|>\n`, and call `generate(...)` with
 `use_cache=True`, because Krutrim's generation config sets `use_cache=false`.
 
-## Credits
+## Licences and attribution
 
-- **Base models:** AI4Bharat IndicConformer and Krutrim-1-instruct.
-- **Datasets:** AI4Bharat Kathbath; Aya / Anudesh prompts; question audio synthesised with
-  IndicF5.
-- **Method:** Ultravox (Fixie.ai).
-- **Compute:** trained on the BIT Mesra "Rachel" HPC.
+**This model is built with Krutrim.** The bridge is a derivative work of
+[Krutrim-1-instruct](https://huggingface.co/krutrim-ai-labs/Krutrim-1-instruct) by Krutrim
+(Ola). It is trained to make Krutrim's own outputs reappear when Krutrim hears speech instead of
+reading text.
 
-[TODO] Add each component's licence and citation.
+- **What was changed:** Krutrim's weights were not changed. A new 80M-parameter bridge module
+  was trained in front of Krutrim's input embeddings.
+- **When and by whom:** trained between July and December 2026 by Nikhil22-03. The training
+  stages are described above.
+- **Licence:** the weights are distributed under the
+  [Krutrim Community License Agreement 1.0](https://huggingface.co/krutrim-ai-labs/Krutrim-1-instruct/blob/main/LICENSE.md).
+- **What that licence allows:** research, academic and personal use, with attribution to
+  Krutrim.
+- **What needs Krutrim's written permission:** commercial use, deployment as a commercial
+  service, and use to compete with Krutrim's offerings.
+- **Acceptable use:** the licence's prohibited-use list applies to this model too.
+
+| Component | Hub ID | Role here | Licence |
+|---|---|---|---|
+| Krutrim-1-instruct | `krutrim-ai-labs/Krutrim-1-instruct` | frozen LLM, and the teacher | Krutrim Community License 1.0 |
+| IndicConformer | `ai4bharat/IndicConformer` | frozen speech encoder (gated: accept the terms on the hub) | CC-BY-4.0 |
+| Kathbath | `ai4bharat/kathbath` | training and test speech (gated) | CC-BY-4.0 tag; the card text says CC0 for the packaging |
+| LibriSpeech | `openslr/librispeech_asr` | English training speech (not a supported language) | CC-BY-4.0 |
+| Aya dataset | `CohereForAI/aya_dataset` | text of the spoken questions | Apache-2.0 |
+| indic-instruct-data v0.1 (Anudesh) | `ai4bharat/indic-instruct-data-v0.1` | Hindi question prompts only (not its Llama-2 responses) | none stated on the card; it points to the Airavata report |
+| IndicF5 | `ai4bharat/IndicF5` | synthesised the spoken questions and the stutter test set (gated) | MIT, plus a voice-cloning term of use (see below) |
+| Vocos | `charactr/vocos-mel-24khz` | IndicF5's vocoder | MIT |
+| MMS-TTS hin / eng | `facebook/mms-tts-hin`, `facebook/mms-tts-eng` | a few evaluation clips only | CC-BY-NC-4.0 |
+
+**Synthetic voices.** The IndicF5 terms ask users to "only clone voices for which you have
+explicit permission". The question audio and the stutter test set were made by cloning
+reference voices taken from Kathbath recordings. Kathbath speakers consented to their
+recordings being published as an open dataset, not specifically to voice cloning. For that
+reason the synthetic audio is not distributed. Only the trained bridge would be.
+
+### Citations
+
+- **Krutrim:** Krutrim-1-instruct, https://huggingface.co/krutrim-ai-labs/Krutrim-1-instruct
+- **Kathbath / IndicSUPERB:** *IndicSUPERB: A Speech Processing Universal Performance Benchmark
+  for Indian Languages*, arXiv:2208.11761 (2022).
+- **Aya:** *Aya Dataset: An Open-Access Collection for Multilingual Instruction Tuning*,
+  arXiv:2402.06619 (2024).
+- **Anudesh / indic-instruct:** *Airavata: Introducing Hindi Instruction-tuned LLM*,
+  arXiv:2401.15006 (2024).
+- **IndicF5:** *IndicF5: High-Quality Text-to-Speech for Indian Languages*, AI4Bharat (2025).
+- **LibriSpeech:** *Librispeech: an ASR corpus based on public domain audio books*, ICASSP 2015.
+- **Ultravox:** Fixie.ai, https://github.com/fixie-ai/ultravox
+
+**Compute:** trained on the BIT Mesra "Rachel" HPC.
