@@ -1,5 +1,5 @@
 ---
-# DRAFT model card. Remaining [TODO]: the inference script. Code licence: MIT (LICENSE); weights: Krutrim licence.
+# DRAFT model card. Code licence: MIT (LICENSE); weights: Krutrim Community License 1.0.
 language: [hi, bn, gu, mr, pa, kn, te, ml, ta]
 tags: [speech, audio-language-model, ultravox, indic, asr, spoken-question-answering]
 base_model:
@@ -167,6 +167,11 @@ Stuttered questions are answered about as well as their fluent versions (chrF 40
 ## Limitations
 
 - **English is not supported** (about 28% WER).
+- **Spoken questions can be answered instead of transcribed.** If the language is not named in
+  the transcription prompt and the audio is a question, the model may answer it. Example:
+  "भारत की राजधानी क्या है?" got "भारत की राजधानी नई दिल्ली है।". The transcription tests used
+  statements only, so they do not measure this. Naming the language (`--lang`) avoided it in
+  the case tested.
 - **Short or unusual words can be misheard**, and the answer then follows the wrong word. For
   example, चाय ("tea") heard as शाय produced a milkshake recipe.
 - **Bare audio of a statement** (no question or instruction) is repeated back about 43% of the
@@ -180,9 +185,27 @@ Stuttered questions are answered about as well as their fluent versions (chrF 40
 
 ## How to use
 
-[TODO] Add the inference script and a minimal example: load the encoder, the bridge and Krutrim,
-build `<|USER|> {prefix}[audio]{suffix}\n<|RESPONSE|>\n`, and call `generate(...)` with
-`use_cache=True`, because Krutrim's generation config sets `use_cache=false`.
+`infer.py` in the code repository loads the three parts and generates. It needs one GPU with
+about 20 GB free.
+
+```bash
+# answer a spoken question or instruction (the audio is the whole prompt)
+python infer.py --bridge best_bridge.pt question.wav
+
+# transcribe; the model works out the language from the audio
+python infer.py --bridge best_bridge.pt --task transcribe clip.wav
+
+# transcribe with the language named (slightly more accurate)
+python infer.py --bridge best_bridge.pt --task transcribe --lang Tamil clip.wav
+```
+
+- **Models:** by default Krutrim and IndicConformer come from the Hugging Face hub.
+  IndicConformer is gated, so accept its terms and run `huggingface-cli login` first. Use
+  `--krutrim` and `--conformer` for local copies, and `--offline` to stay off the network.
+- **Decoding:** generation is greedy with repetition penalty 1.1, the settings the evaluation
+  used.
+- **Cache setting:** Krutrim's `generation_config.json` turns the KV cache off; the script turns
+  it back on.
 
 ## Licences and attribution
 

@@ -54,9 +54,22 @@ The raw eval summaries are in [results/](results/).
 The Phase 1 notebook also contains an earlier Phase 2 attempt (LoRA on human-written
 responses). That approach was dropped; see the model card for why.
 
+## Quick start: talk to it
+
+```bash
+pip install -r requirements.txt
+python infer.py --bridge best_bridge.pt question.wav                          # answer
+python infer.py --bridge best_bridge.pt --task transcribe clip.wav            # transcribe
+python infer.py --bridge best_bridge.pt --task transcribe --lang Hindi clip.wav
+```
+
+Run `python infer.py --help` for every option: local model folders, `--offline`, `--json`
+output, and custom text before or after the audio.
+
 ## Repository layout
 
 ```
+infer.py    inference: audio in, Krutrim's reply out
 data/       make the Phase 2 training set: select clips, generate Krutrim's replies, filter, merge
 tts/        IndicF5 voice cloning for the spoken questions and the stutter test set
 train/      Phase 2 / 2b / 2c bridge training (PBS job scripts included)
