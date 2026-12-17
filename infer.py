@@ -8,16 +8,16 @@ The prompt layout is the one the bridge was trained on:
 
 Examples
     # answer a spoken question or instruction (no text prompt at all)
-    python infer.py --bridge runs/p2c/best_bridge.pt question.wav
+    python infer.py --bridge runs/p2d/best_bridge.pt question.wav
 
     # transcribe, letting the model work out the language from the audio
-    python infer.py --bridge runs/p2c/best_bridge.pt --task transcribe clip1.wav clip2.wav
+    python infer.py --bridge runs/p2d/best_bridge.pt --task transcribe clip1.wav clip2.wav
 
     # transcribe, naming the language (slightly more accurate)
-    python infer.py --bridge runs/p2c/best_bridge.pt --task transcribe --lang Hindi clip.wav
+    python infer.py --bridge runs/p2d/best_bridge.pt --task transcribe --lang Hindi clip.wav
 
     # any text before / after the audio
-    python infer.py --bridge runs/p2c/best_bridge.pt --prefix "Summarise this in one line: " clip.wav
+    python infer.py --bridge runs/p2d/best_bridge.pt --prefix "Summarise this in one line: " clip.wav
 
 Models
     --krutrim    local folder or hub id (default krutrim-ai-labs/Krutrim-1-instruct)

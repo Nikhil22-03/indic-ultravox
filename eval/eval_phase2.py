@@ -10,6 +10,8 @@ Parts (prompts identical to train/phase2_train.py: <|USER|> {prefix}[audio]{suff
        - echo rate: reply is mostly a copy of the question (chrF to question > chrF to teacher reply and > 50)
        - judge: Krutrim asked "does this answer respond to the question?"; P(yes), also for the teacher reply as a reference
   D. the 16 fixed spoken prompts from the notebook (inference_test_audio/test_*.wav), printed side by side
+  F. (--qtrans) transcription prompts on the spoken-question audio: WER against the question text, and the
+     share of clips the model ANSWERED instead of transcribing (chrF to the question < 50)
   E. stuttered speech (data/stutter_v1, tts/stutter_set.py), each clip paired with a fluent control in the same voice:
        statements -> transcription: WER vs the fluent text and vs the verbatim text, WER of the fluent control,
                      and whether the stutter is kept (मु- मु- मुझे), dropped (मुझे) or the word is lost
@@ -74,6 +76,8 @@ ap.add_argument("--no-judge", action="store_true")
 ap.add_argument("--stutter", default=str(PROJ / "data" / "stutter_v1" / "manifest.jsonl"), help="part E manifest (skipped if missing)")
 ap.add_argument("--only-stutter", action="store_true", help="run only part E")
 ap.add_argument("--only-asr", action="store_true", help="run only parts A + B")
+ap.add_argument("--qtrans", action="store_true", help="add part F: transcription prompts on the spoken-question audio")
+ap.add_argument("--only-qtrans", action="store_true", help="run only part F")
 ap.add_argument("--asr-teacher", action="store_true", help="also record the teacher's greedy reply to each A/B prompt as TEXT")
 ap.add_argument("--rep-penalty", type=float, default=1.1, help="generation repetition_penalty (training samples use 1.0)")
 ap.add_argument("--seed", type=int, default=1234, help="same validation rows as eval_phase1.py")
@@ -267,10 +271,11 @@ def stutter_items():
 
 
 log("loading evaluation audio...")
-ASR = [] if args.only_stutter else asr_items()
+QTRANS = args.qtrans or args.only_qtrans
+ASR = [] if (args.only_stutter or args.only_qtrans) else asr_items()
 QA = [] if (args.only_stutter or args.only_asr) else qa_items()
-DEMO_ITEMS = [] if (args.only_stutter or args.only_asr) else demo_items()
-STUT = [] if args.only_asr else stutter_items()
+DEMO_ITEMS = [] if (args.only_stutter or args.only_asr or args.only_qtrans) else demo_items()
+STUT = [] if (args.only_asr or args.only_qtrans) else stutter_items()
 if args.blind_prompt:
     BLIND = args.blind_prompt
     log(f"blind prompt overridden: {BLIND!r}")
@@ -413,7 +418,7 @@ def judge(question, answer):
 
 # teacher replies (bridge-independent): compute once
 log("teacher replies for QA + demo items...")
-for it in QA + DEMO_ITEMS:
+for it in ([] if args.only_qtrans else QA + DEMO_ITEMS):
     it["teacher"] = teacher(it["text"])
     if not args.no_judge:
         it["judge_teacher"] = judge(it["text"], it["teacher"])
@@ -496,7 +501,7 @@ for bpath in args.bridges:
                          "script_ok": main_script(hb) == script, "teacher": ASR_TEACHER.get(("asr_blind", it["id"]))})
     log(f"  transcription done ({(time.time() - t0) / 60:.1f} min)")
     # C + D: answering
-    for it in QA + DEMO_ITEMS:
+    for it in ([] if args.only_qtrans else QA + DEMO_ITEMS):
         ans = student(it["wav"])
         script = LANGS[it["lang"]][1]
         r = {"part": "demo" if it["source"] == "mms-demo" else f"qa_{it['task']}", "id": it["id"], "lang": it["lang"],
@@ -509,6 +514,16 @@ for bpath in args.bridges:
             r["judge_teacher"] = it["judge_teacher"]
         rows.append(r)
     log(f"  answering done ({(time.time() - t0) / 60:.1f} min total)")
+    # F: transcription prompts on spoken QUESTIONS: it should write the question down, not answer it
+    if QTRANS:
+        for it in [q for q in QA if q["task"] == "question"]:
+            L, script = LANGS[it["lang"]]
+            mx = min(256, 3 * len(ids_of(it["text"])) + 16)
+            for part, pre in (("qtrans_blind", BLIND), ("qtrans_aware", AWARE.format(L=L))):
+                h = student(it["wav"], pre, max_new=mx)
+                rows.append({"part": part, "id": it["id"], "lang": it["lang"], "source": it["source"], "ref": it["text"],
+                             "hyp": h, "script_ok": main_script(h) == script, "answered": chrf(h, it["text"]) < 50})
+        log(f"  question transcription done ({(time.time() - t0) / 60:.1f} min total)")
     # E: stuttered speech
     for it in STUT:
         L, script = LANGS[it["lang"]]
@@ -534,14 +549,19 @@ for bpath in args.bridges:
 
     # ── summarise ──
     s = {}
-    for part in ("asr_aware", "asr_blind"):
+    for part in ("asr_aware", "asr_blind", "qtrans_blind", "qtrans_aware"):
         by = collections.defaultdict(list)
         for r in rows:
             if r["part"] == part:
                 by[r["lang"]].append(r)
+                by["ALL"].append(r)
+        if part.startswith("asr"):
+            by.pop("ALL", None)
         for lang, rs in by.items():
             w, c = wer_cer([r["ref"] for r in rs], [r["hyp"] for r in rs])
             s[f"{part}/{lang}"] = {"n": len(rs), "wer": w, "cer": c, "script_ok": sum(r["script_ok"] for r in rs) / len(rs)}
+            if part.startswith("qtrans"):  # shown in the echo column: share ANSWERED instead of transcribed
+                s[f"{part}/{lang}"]["echo_rate"] = sum(r["answered"] for r in rs) / len(rs)
     groups = collections.defaultdict(list)
     for r in rows:
         if r["part"].startswith("qa_") or r["part"] == "demo":
@@ -605,6 +625,8 @@ for bpath in args.bridges:
                      f"{100 * v['script_ok']:>7.0f}%{(100 * v.get('echo_rate', float('nan'))):>6.0f}%"
                      f"{v.get('chrf_teacher', float('nan')):>8.1f}{(100 * v.get('judge_student', float('nan'))):>6.0f}%"
                      f"{(100 * v.get('judge_teacher', float('nan'))):>6.0f}%")
+    if QTRANS:
+        lines.append("qtrans_*: transcription prompts on spoken questions; the echo column = share ANSWERED instead (chrF to the question < 50)")
     lines.append("demo prompts (student | teacher):")
     for r in rows:
         if r["part"] == "demo":

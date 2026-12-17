@@ -1,0 +1,149 @@
+bridge: runs/p2d/best_bridge.pt
+set                                   n     WER     CER  script   echo  chrF-t  judge  j-tch
+asr_aware/bengali                    50   13.7%    3.0%    100%   nan%     nan   nan%   nan%
+asr_aware/english                    50   24.5%   15.0%    100%   nan%     nan   nan%   nan%
+asr_aware/gujarati                   50   11.5%    2.9%    100%   nan%     nan   nan%   nan%
+asr_aware/hindi                      50    7.0%    2.0%    100%   nan%     nan   nan%   nan%
+asr_aware/kannada                    50   19.4%    2.8%    100%   nan%     nan   nan%   nan%
+asr_aware/malayalam                  50   26.0%    4.2%    100%   nan%     nan   nan%   nan%
+asr_aware/marathi                    50   11.0%    2.3%    100%   nan%     nan   nan%   nan%
+asr_aware/punjabi                    50   13.3%    4.6%    100%   nan%     nan   nan%   nan%
+asr_aware/tamil                      50   26.6%    4.9%    100%   nan%     nan   nan%   nan%
+asr_aware/telugu                     50   19.2%    3.5%    100%   nan%     nan   nan%   nan%
+asr_blind/bengali                    30   13.0%    3.2%    100%   nan%     nan   nan%   nan%
+asr_blind/english                    30   25.3%   15.4%    100%   nan%     nan   nan%   nan%
+asr_blind/gujarati                   30   14.4%    4.2%    100%   nan%     nan   nan%   nan%
+asr_blind/hindi                      30    6.5%    1.6%    100%   nan%     nan   nan%   nan%
+asr_blind/kannada                    30   17.4%    2.3%    100%   nan%     nan   nan%   nan%
+asr_blind/malayalam                  30   23.8%    4.1%    100%   nan%     nan   nan%   nan%
+asr_blind/marathi                    30   10.0%    3.0%    100%   nan%     nan   nan%   nan%
+asr_blind/punjabi                    30   14.0%    5.1%    100%   nan%     nan   nan%   nan%
+asr_blind/tamil                      30   24.6%    6.2%    100%   nan%     nan   nan%   nan%
+asr_blind/telugu                     30   19.6%    4.1%    100%   nan%     nan   nan%   nan%
+demo/lang=english                   8.0    nan%    nan%    100%     0%    52.7    84%    98%
+demo/lang=hindi                     8.0    nan%    nan%    100%     0%    65.3    89%    89%
+demo/mms-demo                      16.0    nan%    nan%    100%     0%    59.0    86%    94%
+qa_direct/lang=bengali             15.0    nan%    nan%    100%    33%    41.5    90%    90%
+qa_direct/lang=english             15.0    nan%    nan%    100%    13%    41.5    89%    93%
+qa_direct/lang=gujarati            15.0    nan%    nan%    100%    80%    51.4    95%    95%
+qa_direct/lang=hindi               15.0    nan%    nan%     93%    47%    34.5    91%    96%
+qa_direct/lang=kannada             15.0    nan%    nan%     87%    60%    38.4    93%    91%
+qa_direct/lang=malayalam           15.0    nan%    nan%    100%    20%    43.8    90%    94%
+qa_direct/lang=marathi             15.0    nan%    nan%     93%    33%    47.3    96%    97%
+qa_direct/lang=punjabi             15.0    nan%    nan%    100%    27%    40.5    95%    94%
+qa_direct/lang=tamil               15.0    nan%    nan%    100%    47%    61.6    90%    92%
+qa_direct/lang=telugu              15.0    nan%    nan%     93%    60%    40.2    94%    95%
+qa_direct/real                    150.0    nan%    nan%     97%    42%    44.1    92%    94%
+qa_question/indicf5               309.0    nan%    nan%     99%    18%    46.5    93%    94%
+qa_question/lang=bengali           31.0    nan%    nan%     97%    16%    42.7    92%    93%
+qa_question/lang=gujarati          40.0    nan%    nan%    100%     2%    45.6    93%    94%
+qa_question/lang=hindi             40.0    nan%    nan%    100%    12%    50.6    90%    92%
+qa_question/lang=kannada           10.0    nan%    nan%    100%     0%    47.5    92%    96%
+qa_question/lang=malayalam         40.0    nan%    nan%    100%    40%    49.8    92%    93%
+qa_question/lang=marathi           28.0    nan%    nan%     96%    21%    46.5    95%    95%
+qa_question/lang=punjabi           40.0    nan%    nan%    100%    10%    45.0    94%    95%
+qa_question/lang=tamil             40.0    nan%    nan%    100%    32%    47.7    94%    96%
+qa_question/lang=telugu            40.0    nan%    nan%    100%    12%    43.3    91%    93%
+qtrans_aware/ALL                    309   15.5%    4.8%    100%     1%     nan   nan%   nan%
+qtrans_aware/bengali                 31   19.1%    6.4%    100%     0%     nan   nan%   nan%
+qtrans_aware/gujarati                40   21.1%    4.9%    100%     0%     nan   nan%   nan%
+qtrans_aware/hindi                   40    6.5%    2.3%    100%     0%     nan   nan%   nan%
+qtrans_aware/kannada                 10   17.5%    5.8%    100%     0%     nan   nan%   nan%
+qtrans_aware/malayalam               40   17.0%    5.6%    100%     0%     nan   nan%   nan%
+qtrans_aware/marathi                 28   16.5%    4.5%    100%     4%     nan   nan%   nan%
+qtrans_aware/punjabi                 40   15.9%    5.8%    100%     5%     nan   nan%   nan%
+qtrans_aware/tamil                   40   19.1%    5.0%    100%     0%     nan   nan%   nan%
+qtrans_aware/telugu                  40   17.7%    4.5%    100%     0%     nan   nan%   nan%
+qtrans_blind/ALL                    309   19.7%    7.8%     99%     2%     nan   nan%   nan%
+qtrans_blind/bengali                 31   27.1%   13.7%     97%     6%     nan   nan%   nan%
+qtrans_blind/gujarati                40   30.9%   12.8%    100%     2%     nan   nan%   nan%
+qtrans_blind/hindi                   40   15.7%   10.7%    100%     0%     nan   nan%   nan%
+qtrans_blind/kannada                 10   20.6%    6.1%    100%     0%     nan   nan%   nan%
+qtrans_blind/malayalam               40   17.3%    5.5%    100%     0%     nan   nan%   nan%
+qtrans_blind/marathi                 28   16.9%    5.7%     96%     4%     nan   nan%   nan%
+qtrans_blind/punjabi                 40   15.3%    6.7%     98%     5%     nan   nan%   nan%
+qtrans_blind/tamil                   40   20.9%    5.1%    100%     0%     nan   nan%   nan%
+qtrans_blind/telugu                  40   20.5%    4.8%    100%     0%     nan   nan%   nan%
+qtrans_*: transcription prompts on spoken questions; the echo column = share ANSWERED instead (chrF to the question < 50)
+demo prompts (student | teacher):
+  Q: What is the capital of France?
+     student: The capital of France is Paris.
+     teacher: The capital of France is Paris.
+  Q: Who wrote Romeo and Juliet?
+     student: "Who is the author of 'The Color Purple' and what are some key themes in this novel?"
+     teacher: William Shakespeare wrote Romeo and Juliet.
+  Q: What is the largest planet in our solar system?
+     student: The largest planet in our solar system is Jupiter. It is the fifth planet from the Sun and by far the biggest in terms of volume, mass, and radius. Ju
+     teacher: The largest planet in our solar system is Jupiter. It is the fifth planet from the Sun and the largest of the four gas giants in our solar system, alo
+  Q: Tell me a fun fact about the moon.
+     student: Sure, I'd be happy to tell you a fun fact about the moon!
+
+Did you know that the Moon has no atmosphere? That's right. Despite being Earth's natural s
+     teacher: The moon has a special feature called "moon dust" or regolith, which is made up of tiny fragments of rocks and minerals. These particles were formed f
+  Q: Give me some tips for staying focused while studying.
+     student: Sure, here are some tips for staying focused and productive while working from home:
+
+1. Designate a workspace: Create a dedicated space in your home 
+     teacher: 1. Set clear goals: Before you start studying, set specific and achievable objectives for what you want to accomplish during your study session.
+
+2. B
+  Q: What's a good way to relax after a long day?
+     student: A good way to relax after a long day is by engaging in activities that help you unwind and destress. Here are some suggestions:
+
+1. Take a warm bath o
+     teacher: A good way to relax after a long day is by engaging in activities that help you unwind and destress. Here are some suggestions:
+
+1. Take a warm bath o
+  Q: Can you recommend a good movie to watch tonight?
+     student: As an AI, I don't have personal preferences or opinions. However, based on popular and critically acclaimed movies that you might enjoy watching at ni
+     teacher: As an AI, I don't have personal preferences. However, based on popular and critically acclaimed movies, you might consider watching "The Shawshank Red
+  Q: How do I make a cup of tea?
+     student: To make a cup of tea, follow these simple steps:
+
+1. Choose your preferred type of tea: There are many types of teas available such as black tea, gree
+     teacher: To make a cup of tea, follow these simple steps:
+
+1. Choose your preferred type of tea: There are many types of teas available such as black tea, gree
+  Q: भारत की राजधानी क्या है?
+     student: भारत की राजधानी नई दिल्ली है।
+     teacher: भारत की राजधानी नई दिल्ली है।
+  Q: सूरज हमारी पृथ्वी से कितनी दूर है?
+     student: सूरज हमारी पृथ्वी से लगभग 93 मिलियन मील (150 मिलियन किलोमीटर) दूर है। इस दूरी को खगोलीय इकाइयों में भी व्यक्त किया जा सकता है, जैसे कि प्रकाश-वर्ष। एक
+     teacher: सूरज हमारी पृथ्वी से लगभग 93 मिलियन मील (150 मिलियन किलोमीटर) दूर है। इस दूरी को खगोलीय इकाइयों में भी व्यक्त किया जा सकता है, जैसे कि प्रकाश-वर्ष, जो
+  Q: महात्मा गांधी का जन्म कब हुआ था?
+     student: महात्मा गांधी का जन्म 2 अक्टूबर, 1869 को हुआ था।
+     teacher: महात्मा गांधी का जन्म 2 अक्टूबर, 1869 को हुआ था।
+  Q: आज मौसम कैसा है?
+     student: मौसम कैसा है, यह जानने के लिए आप कई तरीकों से पता कर सकते हैं। यहां कुछ विधियाँ दी गई हैं:
+
+1. मौसम ऐप्स: अपने स्मार्टफोन पर मौसम ऐप डाउनलोड करके, आप 
+     teacher: To provide you with the current weather, I would need to know your location. However, if you are looking for a general description of the weather toda
+  Q: मुझे एक अच्छी किताब सुझाओ।
+     student: यह एक कठिन काम हो सकता है, लेकिन मैं आपको एक ऐसी पुस्तक सुझा सकता हूं जो विभिन्न शैलियों और विषयों को ध्यान में रखते हुए कई लोगों द्वारा सराही गई है।
+
+     teacher: यह एक कठिन काम हो सकता है क्योंकि विषय और लेखक की प्राथमिकताएं व्यक्ति से दूसरे तक भिन्न होती हैं। फिर भी, मैं आपको एक ऐसी किताब का सुझाव दूंगा जो कई 
+  Q: खुश रहने के कुछ तरीके बताओ।
+     student: 1. कृतज्ञता का अभ्यास करें: अपने जीवन में अच्छी चीजों पर ध्यान दें और उनके लिए आभार व्यक्त करें।
+
+2. नियमित रूप से व्यायाम करें: शारीरिक गतिविधि आपको 
+     teacher: 1. कृतज्ञता का अभ्यास करें: अपने जीवन में अच्छी चीजों पर ध्यान दें और उनके लिए आभार व्यक्त करें।
+
+2. नियमित रूप से व्यायाम करें: शारीरिक गतिविधि आपको 
+  Q: चाय कैसे बनाते हैं?
+     student: शाय बनाने की विधि:
+
+सामग्री:
+- 2 कप दूध (पूर्ण वसा)
+- 1/4 चम्मच नमक
+- 1 बड़ा चम्मच चीनी
+- 1 पैकेट संघनित दूध (वैकल्पिक)
+- टॉपिंग के लिए फल और अखरोट (व
+     teacher: चाय बनाने की एक सरल विधि:
+
+सामग्री:
+- 2 चम्मच चाय की पत्ती (काली, हरी या अपनी पसंद की कोई भी)
+- 4 कप पानी
+- 1/2 नींबू (वैकल्पिक, स्वाद बढ़ाने और मदद क
+  Q: आज रात के लिए कोई अच्छी फिल्म बताओ।
+     student: आज रात के लिए एक अच्छी फिल्म हो सकती है "द शैशैंक रिडेम्पशन" (1994), जो एक महान ड्रामा/क्राइम फिल्म है। इसे स्टीवन स्पीलबर्ग द्वारा निर्देशित और टिम र
+     teacher: आज रात के लिए एक अच्छी फिल्म हो सकती है "द शैशैंक रिडेम्पशन" (1994), जो एक महान ड्रामा और क्राइम फिल्म है। इसे स्टीवन स्पीलबर्ग ने निर्देशित किया था, 

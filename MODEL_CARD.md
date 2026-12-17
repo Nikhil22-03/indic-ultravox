@@ -39,20 +39,21 @@ Neither the encoder nor the LLM is modified, so Krutrim's own text behaviour is 
 | Use | How to prompt | Quality (details below) |
 |---|---|---|
 | Answer a spoken question | `<|USER|> [audio]\n<|RESPONSE|>\n` | Krutrim-as-judge rates 93% of answers acceptable (Krutrim reading the text: 94%) |
-| Transcribe, language named | `Repeat the following text, which is written in Hindi, as it is without any explanation: [audio]` | WER 7.2% (Hindi) to 26.6% (Tamil) |
-| Transcribe, language not named | `Repeat the following text, without any explanation: [audio]`, or a new phrasing | WER 6.7-10.6% (Hindi) to 23-29% (Tamil); output in the right script 97-100% of the time |
-| Stuttered speech | as above | answers as well as for fluent speech; transcripts keep 58-67% of sound and word repetitions |
+| Transcribe, language named | `Repeat the following text, which is written in Hindi, as it is without any explanation: [audio]` | WER 7.0% (Hindi) to 26.6% (Tamil) |
+| Transcribe, language not named | `Repeat the following text, without any explanation: [audio]`, or a new phrasing | WER 6.5-7.7% (Hindi) to 24.6-27.2% (Tamil); output in the right script 100% of the time |
+| Transcribe a spoken question | either transcription prompt | the question is written out, not answered, 98-99% of the time; WER 15.5% (language named), 19.7% (not named) |
+| Stuttered speech | as above | answers as well as for fluent speech; transcripts keep 48-60% of sound and word repetitions |
 
 ## Languages
 
 Hindi, Bengali, Gujarati, Marathi, Punjabi, Kannada, Telugu, Malayalam, Tamil.
 
 English audio is **out of scope**. The encoder was not trained on English, and English
-transcription WER is about 28%.
+transcription WER is about 25%.
 
 ## Training
 
-Only the bridge is trained. It took three stages, all on one shared NVIDIA L40:
+Only the bridge is trained. It took three main stages, all on one shared NVIDIA L40:
 
 1. **Phase 1, alignment.** A freshly initialised bridge was trained so that Krutrim, given only
    the audio, writes out its transcript followed by the stop token:
@@ -80,16 +81,19 @@ Only the bridge is trained. It took three stages, all on one shared NVIDIA L40:
    - The model therefore learns that audio should mean the same thing as the text, instead of
      learning fixed answers.
    - Run length: 4,756 steps, 14.5 h.
-3. **Phase 2b/2c, exact transcription.** On transcription prompts Krutrim itself (reading the
+3. **Phase 2b/2c/2d, exact transcription.** On transcription prompts Krutrim itself (reading the
    text) often adds "The text reads: …" or a translation, and KL copies that habit. For
    transcription items only, the loss was changed to cross-entropy on the exact transcript and
    stop token; all other items kept KL.
    - 2b: 1,500 steps, 3.5 h.
    - 2c: 600 steps, 1.8 h. This stage added prompts that do not name the language.
+   - 2d: 600 steps, 0.9 h, starting from the 2c bridge. This stage added transcription of the
+     spoken questions (`data/make_qtrans.py`), because the 2c bridge often answered a spoken
+     question when it was asked to transcribe it.
 
 ### Data
 
-The training set is 76,075 items with 1,714 for validation, roughly balanced across the
+The training set is 84,599 items with 2,149 for validation, roughly balanced across the
 languages.
 
 | Task | Train items | Audio | Target |
@@ -98,6 +102,7 @@ languages.
 | continue | 26,750 | Kathbath train | Krutrim's continuation of the transcript |
 | direct (bare audio as the prompt) | 16,911 | Kathbath train | Krutrim's reply to the transcript |
 | question | 8,605 | spoken questions synthesised with IndicF5 from Aya / Anudesh prompts | Krutrim's answer |
+| transcribe a question | 8,524 (70% with no language named) | the same spoken questions | the question's exact text |
 
 Krutrim's replies were generated offline (temperature 0.7, top-p 0.9, up to 96 tokens). Replies
 that only repeated the prompt (10.3k) or were in the wrong script (3.5k) were dropped.
@@ -115,10 +120,10 @@ used in training.
 
 | | hi | bn | gu | mr | pa | kn | te | ml | ta |
 |---|---|---|---|---|---|---|---|---|---|
-| Language named | 7.2 | 13.8 | 10.8 | 11.7 | 12.8 | 18.4 | 18.6 | 25.3 | 26.6 |
-| Language not named | 8.5 | 12.0 | 17.4 | 10.3 | 13.7 | 17.7 | 16.8 | 25.3 | 28.7 |
-| Not named, unseen phrasing A | 6.7 | 14.0 | 11.0 | 15.3 | 13.0 | 18.6 | 17.7 | 24.9 | 23.7 |
-| Not named, unseen phrasing B | 10.6 | 13.8 | 12.9 | 12.9 | 13.5 | 19.1 | 16.6 | 24.7 | 23.1 |
+| Language named | 7.0 | 13.7 | 11.5 | 11.0 | 13.3 | 19.4 | 19.2 | 26.0 | 26.6 |
+| Language not named | 6.5 | 13.0 | 14.4 | 10.0 | 14.0 | 17.4 | 19.6 | 23.8 | 24.6 |
+| Not named, unseen phrasing A | 7.5 | 13.8 | 11.2 | 12.4 | 13.3 | 18.7 | 19.0 | 24.5 | 27.0 |
+| Not named, unseen phrasing B | 7.7 | 13.8 | 11.2 | 11.5 | 13.5 | 19.3 | 18.4 | 24.2 | 27.2 |
 
 The second row uses one of the three no-language phrasings seen in training (30 clips per
 language). Rows A and B use phrasings the model never saw (50 clips per language):
@@ -126,10 +131,11 @@ language). Rows A and B use phrasings the model never saw (50 clips per language
 - A: "Transcribe this audio exactly as spoken, without any explanation:"
 - B: "What does the speaker say? Write it down word for word:"
 
-Both unseen phrasings score as well as the seen one, with 98-100% of outputs in the right
-script. So the model works out the language from the audio rather than relying on one memorised
-prompt. With phrasing B, 2 of 450 outputs added a "The speaker says: … / In English, this
-translates to: …" wrapper; phrasing A produced none.
+Both unseen phrasings score close to the seen one, with 100% of outputs in the right script,
+so the model works out the language from the audio rather than relying on one memorised
+prompt. None of the 900 outputs added a wrapper such as "The speaker says: …" or a translation.
+Compared with Phase 2c, the unseen phrasings are better in Marathi and, for phrasing B, in Hindi
+and Gujarati, and worse in Tamil (about 23-24% in Phase 2c, 27% now) and Telugu (17-18%, now 18-19%).
 
 **Answering:** 309 spoken questions (IndicF5 voices) and 150 real recordings used directly as
 the prompt.
@@ -137,44 +143,55 @@ the prompt.
 | | Krutrim reading the text | This model, hearing the audio |
 |---|---|---|
 | Spoken questions: judged acceptable (Krutrim as judge) | 94% | 93% |
-| Spoken questions: just repeats the question | n/a | 14% |
-| Spoken questions: answer in the language of the question | n/a | 97% |
-| Similarity to the teacher's answer (chrF, 0-100) | n/a | 45.3 |
+| Spoken questions: just repeats the question | n/a | 18% |
+| Spoken questions: answer in the language of the question | n/a | 99% |
+| Similarity to the teacher's answer (chrF, 0-100) | n/a | 46.5 |
+
+**Transcribing spoken questions:** the same 309 spoken questions, with a transcription prompt.
+"Answered" means the output was not the question (chrF to the question below 50).
+
+| | Phase 2c | Phase 2d (this release) |
+|---|---|---|
+| Language not named: answered instead of transcribed | 12% | 2% |
+| Language not named: WER | 87.8% | 19.7% |
+| Language named: answered instead of transcribed | 3% | 1% |
+| Language named: WER | 26.8% | 15.5% |
 
 **Stuttered speech:** 457 synthetic pairs of a stuttered clip and the same sentence spoken
 fluently in the same voice.
 
 | Stutter type | WER (vs the fluent text) | WER on the fluent version | Stutter written out |
 |---|---|---|---|
-| part-word ("फि- फि- फिलहाल") | 31.8% | 18.6% | 58% |
-| repeated word | 28.1% | 14.8% | 67% |
-| filler ("अं") | 22.5% | 13.6% | 12% (mostly dropped) |
-| pause | 17.6% | 17.9% | n/a |
+| part-word ("फि- फि- फिलहाल") | 27.8% | 19.6% | 48% |
+| repeated word | 24.7% | 15.5% | 60% |
+| filler ("अं") | 19.7% | 15.3% | 12% (mostly dropped) |
+| pause | 19.2% | 18.5% | n/a |
 
-Stuttered questions are answered about as well as their fluent versions (chrF 40-47 vs
-42-48).
+Stuttered questions are answered about as well as their fluent versions (chrF 41-47 vs
+45-47). Compared with Phase 2c, WER on stuttered speech is 3-4 points lower, but part-word and
+word repetitions are written out less often (48% and 60%, down from 58% and 67%).
 
 ### Progress across stages
 
-| | Phase 1 | Phase 2 | Phase 2c (this release) |
-|---|---|---|---|
-| Spoken questions judged acceptable | 67% | 93% | 93% |
-| Repeats the question instead of answering | 78% | 15% | 14% |
-| Hindi transcription WER, language named | 12.6%* | 117% (adds translations) | 7.2% |
+| | Phase 1 | Phase 2 | Phase 2c | Phase 2d (this release) |
+|---|---|---|---|---|
+| Spoken questions judged acceptable | 67% | 93% | 93% | 93% |
+| Repeats the question instead of answering | 78% | 15% | 14% | 18% |
+| Hindi transcription WER, language named | 12.6%* | 117% (adds translations) | 7.2% | 7.0% |
+| Spoken question transcribed, language not named: answered instead | n/a | n/a | 12% | 2% |
 
 \* Phase 1 was scored on a different sample of the same Kathbath test set.
 
 ## Limitations
 
-- **English is not supported** (about 28% WER).
-- **Spoken questions can be answered instead of transcribed.** If the language is not named in
-  the transcription prompt and the audio is a question, the model may answer it. Example:
-  "भारत की राजधानी क्या है?" got "भारत की राजधानी नई दिल्ली है।". The transcription tests used
-  statements only, so they do not measure this. Naming the language (`--lang`) avoided it in
-  the case tested.
+- **English is not supported** (about 25% WER).
+- **A spoken question is occasionally answered instead of transcribed** (2% with no language
+  named, 1% with it). Phase 2c did this 12% of the time; Phase 2d added training for it. The
+  side effect is that, with bare audio as the prompt, spoken questions are repeated back a little
+  more often (18%, up from 14%), mostly in Tamil and Malayalam.
 - **Short or unusual words can be misheard**, and the answer then follows the wrong word. For
   example, चाय ("tea") heard as शाय produced a milkshake recipe.
-- **Bare audio of a statement** (no question or instruction) is repeated back about 43% of the
+- **Bare audio of a statement** (no question or instruction) is repeated back about 42% of the
   time instead of being answered.
 - **Answers follow Krutrim's knowledge and safety behaviour**, including its mistakes. No
   separate safety evaluation has been done.

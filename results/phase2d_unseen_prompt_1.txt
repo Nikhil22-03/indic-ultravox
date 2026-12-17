@@ -1,0 +1,23 @@
+bridge: runs/p2d/best_bridge.pt
+set                                   n     WER     CER  script   echo  chrF-t  judge  j-tch
+asr_aware/bengali                    50   13.7%    3.0%    100%   nan%     nan   nan%   nan%
+asr_aware/english                    50   24.5%   15.0%    100%   nan%     nan   nan%   nan%
+asr_aware/gujarati                   50   11.5%    2.9%    100%   nan%     nan   nan%   nan%
+asr_aware/hindi                      50    7.0%    2.0%    100%   nan%     nan   nan%   nan%
+asr_aware/kannada                    50   19.4%    2.8%    100%   nan%     nan   nan%   nan%
+asr_aware/malayalam                  50   26.0%    4.2%    100%   nan%     nan   nan%   nan%
+asr_aware/marathi                    50   11.0%    2.3%    100%   nan%     nan   nan%   nan%
+asr_aware/punjabi                    50   13.3%    4.6%    100%   nan%     nan   nan%   nan%
+asr_aware/tamil                      50   26.6%    4.9%    100%   nan%     nan   nan%   nan%
+asr_aware/telugu                     50   19.2%    3.5%    100%   nan%     nan   nan%   nan%
+asr_blind/bengali                    50   13.8%    3.1%    100%   nan%     nan   nan%   nan%
+asr_blind/english                    50   22.1%   13.8%     98%   nan%     nan   nan%   nan%
+asr_blind/gujarati                   50   11.2%    3.2%    100%   nan%     nan   nan%   nan%
+asr_blind/hindi                      50    7.5%    2.2%    100%   nan%     nan   nan%   nan%
+asr_blind/kannada                    50   18.7%    2.6%    100%   nan%     nan   nan%   nan%
+asr_blind/malayalam                  50   24.5%    4.0%    100%   nan%     nan   nan%   nan%
+asr_blind/marathi                    50   12.4%    2.9%    100%   nan%     nan   nan%   nan%
+asr_blind/punjabi                    50   13.3%    5.0%    100%   nan%     nan   nan%   nan%
+asr_blind/tamil                      50   27.0%    7.1%    100%   nan%     nan   nan%   nan%
+asr_blind/telugu                     50   19.0%    3.5%    100%   nan%     nan   nan%   nan%
+demo prompts (student | teacher):
