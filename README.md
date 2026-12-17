@@ -40,7 +40,8 @@ bridge weights are not released yet.
 Stuttered speech (synthetic) is answered as well as fluent speech, and part-word and word
 repetitions are kept in 48–60% of transcripts.
 
-Full numbers, the training recipe and the limitations are in [MODEL_CARD.md](MODEL_CARD.md).
+A plain-language walkthrough of the whole project, with common questions, is in
+[docs/PROJECT_EXPLAINED.md](docs/PROJECT_EXPLAINED.md). Full numbers, the training recipe and the limitations are in [MODEL_CARD.md](MODEL_CARD.md).
 The raw eval summaries are in [results/](results/).
 
 ## Training stages
@@ -54,7 +55,7 @@ The raw eval summaries are in [results/](results/).
 | Phase 2d | adds transcription of the spoken questions, so they are written out rather than answered (`data/make_qtrans.py`) | `train/phase2d_train.pbs` |
 
 The Phase 1 notebook also contains an earlier Phase 2 attempt (LoRA on human-written
-responses). That approach was dropped; see the model card for why.
+responses). That approach was dropped; [docs/PROJECT_EXPLAINED.md](docs/PROJECT_EXPLAINED.md) explains why.
 
 ## Quick start: talk to it
 
@@ -78,6 +79,7 @@ train/      Phase 2 / 2b / 2c / 2d bridge training (PBS job scripts included)
 eval/       Phase 1 and Phase 2 evaluation, the stutter scoring, re-scoring helpers
 notebooks/  Phase 1 alignment training (outputs cleared)
 results/    eval summaries for every stage
+docs/       plain-language walkthrough of the project
 ```
 
 ## Running it
