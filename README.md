@@ -20,6 +20,19 @@ reads speech as if it were the typed text. The design follows
 [Krutrim-1-instruct](https://huggingface.co/krutrim-ai-labs/Krutrim-1-instruct) by Krutrim, used
 under the Krutrim Community License 1.0.
 
+## Why this project
+
+This started as a B.Tech summer research project at BIT Mesra (Department of CSE). The aim was an
+*early-fusion* speech LLM for Indian languages: instead of writing the speech down first and
+handing the LLM a transcript, give the LLM the audio itself.
+
+The longer-term goal is **speech pathology**: tools that help assess stuttering and support therapy
+in Indian languages, where such tools are scarce. A transcript cannot record a silent block, and
+it may tidy up repetitions or fillers. Here the LLM receives one vector for every 160 ms of audio,
+so that information can reach it. The probe results below show that it does. The model does
+**not** diagnose anything yet: it was never trained to report disfluencies (see
+[Future work](#future-work)).
+
 ## What it does
 
 | You say (audio) | Prompt | It replies |
@@ -79,10 +92,70 @@ Their character error rate is 4-5%.
 | Asked to transcribe a question, answers it instead | n/a | 2% |
 
 **Stuttered speech** (457 synthetic pairs): stuttered questions are answered about as well as
-fluent ones, and transcripts keep 48-60% of part-word and word repetitions.
+fluent ones, and transcripts keep 48-60% of part-word and word repetitions. IndicConformer's own
+transcripts keep more; see the comparison below.
 
 Full tables are in [MODEL_CARD.md](MODEL_CARD.md), and the raw eval outputs are in
 [results/](results/).
+
+## Compared with a cascaded pipeline
+
+The usual way to let an LLM handle speech is a cascade: a speech recogniser writes a transcript, and
+the LLM reads that text. Here the LLM reads audio vectors from the bridge instead, so no
+transcript is ever written in between.
+
+```
+Cascade:  audio ─► IndicConformer (encoder + its own decoder) ─► TEXT ─► Krutrim ─► reply
+Ours:     audio ─► IndicConformer encoder ─► bridge ─► audio vectors ─► Krutrim ─► reply
+```
+
+To test what this buys, the same items were run through both. The cascade used the strongest
+version available: IndicConformer's own CTC decoder, told the correct language, with its transcript
+fed to the same Krutrim. English items were left out, because IndicConformer has no English
+decoder.
+
+**Words and answers: the cascade matches or beats this model.**
+
+| | Ours (Phase 2d) | Cascade |
+|---|---|---|
+| Transcription WER, mean of 9 languages (Kathbath, 450 clips) | 16.4% | 14.8% |
+| Transcribing the 309 spoken questions, WER | 15.7% | 15.1% |
+| Spoken questions: answer judged acceptable | 93% | 93% |
+| Real-speech instructions: answer judged acceptable | 94% | 93% |
+| Repeats a spoken question instead of answering | 17% | 12% |
+| Stuttered repetitions written out (part-word / whole word) | 48% / 60% | 83% / 78% |
+| Fillers ("अं") written out | 12% | 21% |
+
+**Information that text cannot carry: the audio route keeps it.** A linear probe (a simple
+classifier) was trained on each stage's output to tell stuttered clips from fluent ones. It used
+908 synthetic clips: each stuttered clip has a fluent version with the same sentence and voice.
+Each probe was scored with 5-fold cross-validation, and a sentence never appeared in both training
+and test.
+
+| What the probe sees | Stuttered vs fluent (chance 50%) | Stutter type (chance 25%) | Silent blocks caught |
+|---|---|---|---|
+| Clip length only | 56% | 24% | 54% |
+| Cascade transcript (repeated-word / fragment / filler rule) | ~68% | n/a | ~5% |
+| IndicConformer encoder output | 78% | 69% | 87% |
+| Bridge output = what Krutrim reads | 79% | 72% | 89% |
+| Inside Krutrim, layer 16 of 32 | **84%** | **79%** | 75% |
+| Inside Krutrim, last layer | 78% | 62% | 71% |
+
+**What this shows:**
+- For words and answers, a good cascade is at least as strong. This project does not claim to beat
+  it.
+- The bridge passes the stutter information on, and it is **stronger** in Krutrim's middle layers
+  than in the encoder. A silent block, which no transcript can show, is caught 75-89% of the time
+  from the vectors, against about 5% from the cascade's text.
+- Krutrim represents more than it writes out. Training only ever asked it to match a clean text
+  transcript, so it was never taught to say "the speaker repeated this word". That is the next
+  step for the speech-pathology goal.
+
+Caveats: the stutters are synthetic (TTS), the probes are linear classifiers on time-averaged
+vectors, and each number comes from a single run. Raw outputs are in
+[results/cascade_vs_bridge.txt](results/cascade_vs_bridge.txt) and
+[results/stutter_probe.txt](results/stutter_probe.txt). The code is `eval/eval_phase2.py --cascade`
+and `eval/stutter_probe.py`.
 
 ## How it was built
 
@@ -110,7 +183,8 @@ infer.py    inference: audio in, Krutrim's reply out
 data/       build the training set: select clips, generate Krutrim's replies, filter, merge
 tts/        IndicF5 voice cloning for the spoken questions and the stutter test set
 train/      bridge training for Phase 2 / 2b / 2c / 2d (PBS job scripts included)
-eval/       evaluation: transcription, answering with an LLM judge, stutter scoring
+eval/       evaluation: transcription, answering with an LLM judge, stutter scoring,
+            the cascade baseline and the stutter probes
 notebooks/  Phase 1 alignment training (outputs cleared)
 results/    eval summaries for every stage
 docs/       plain-language walkthrough of the project
@@ -145,8 +219,28 @@ qsub -v BRIDGES="runs/p2d/best_bridge.pt" eval/eval_phase2.pbs
 `--hard-tasks=transcribe,transcribe_blind`) has to go inside the `.pbs` file, as in
 `train/phase2c_train.pbs`.
 
+## Future work
+
+- **Report disfluencies, not just keep them.** Train the bridge on verbatim targets that mark
+  repetitions, fillers, prolongations and blocks, so the model can say what it already represents
+  internally.
+- **Real clinical speech.** Move from synthetic stutters to real, annotated stuttered speech in
+  Indian languages, built with speech-language pathologists. Then measure detection, severity
+  scoring and feedback that supports therapy.
+- **Combine both routes.** Give Krutrim the recogniser's transcript *and* the audio vectors: the
+  cascade's word accuracy plus the information only audio carries.
+- **Real recordings and human evaluation.** The spoken questions are synthetic and the judge is an
+  LLM. A test set of real speakers, graded by people, is the next evaluation.
+- **More languages.** IndicConformer covers 22 Indian languages. Adding the other 13 needs training
+  data only, no new architecture. English needs an encoder that knows English.
+- **Streaming and latency.** Speed has not been measured. Streaming audio in chunks would allow
+  live conversation.
+- **Tone and emotion.** Whether the audio vectors carry emotion or emphasis has not been tested.
+
 ## Limitations
 
+- A cascade using IndicConformer's own transcript matches or beats this model on transcription
+  and answering (see [Compared with a cascaded pipeline](#compared-with-a-cascaded-pipeline)).
 - English audio is not supported (about 25% WER; the encoder was not trained on English).
 - Short or unusual words can be misheard, and the answer then follows the wrong word.
 - Bare audio of a statement (not a question) is repeated back about 42% of the time.

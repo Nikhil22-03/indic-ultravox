@@ -16,7 +16,12 @@ cluster. Each stage after the first fixed a problem the previous stage's tests h
 ## Why this is useful
 
 - The usual approach is a pipeline: speech recognition writes the text, then the LLM reads it.
-  Any recognition error passes straight into the LLM, and the LLM never hears the audio.
+  The LLM only ever sees that text, so anything the text cannot record (a silent block, a pause)
+  never reaches it. In a test on the same items, a pipeline using IndicConformer's own transcripts
+  was as good as this model, or better, at words and answers. The audio route's measured
+  advantage is the extra information: probes read stuttering, including silent blocks, from what
+  Krutrim receives much better than from the pipeline's text. See the README's "Compared with a
+  cascaded pipeline".
 - In an *end-to-end* speech LLM, the LLM takes the audio directly. One model can answer, transcribe
   or follow a spoken instruction, depending on the prompt.
 - Most open speech LLMs are built for English. Indian languages have less training data and many
