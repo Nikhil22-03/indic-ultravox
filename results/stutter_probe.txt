@@ -1,0 +1,23 @@
+Linear probes: can a classifier read stuttering from what each stage produces?
+908 TTS clips (454 stuttered, 454 fluent controls, same sentences + voices), 5-fold CV grouped by sentence/voice pair.
+stutter = stuttered vs fluent (chance 50%); pairwise = stuttered clip scored above its own control (chance 50%);
+type = which of block, filler, part_word, word_rep (chance 25%); detect columns = share of clips of that type classified correctly.
+
+representation    stutter  pairwise   type       block    filler part_word  word_rep   control
+duration            55.8%     98.9%  24.2%         54%       46%       46%       51%       62%
+cascade             55.1%     58.6%  26.7%         25%       68%       29%       28%       72%
+enc                 78.1%     97.1%  69.2%         87%       75%       82%       63%       80%
+bridge:p1           77.3%     96.9%  65.4%         84%       76%       82%       55%       80%
+llm8:p1             77.3%     95.4%  60.1%         87%       70%       75%       65%       80%
+llm16:p1            79.4%     96.3%  71.1%         88%       68%       84%       66%       82%
+llm24:p1            79.0%     95.8%  71.4%         88%       72%       86%       66%       80%
+llm32:p1            76.1%     94.1%  70.0%         83%       65%       80%       58%       81%
+bridge:p2d          79.1%     95.2%  71.6%         89%       75%       82%       57%       82%
+llm8:p2d            82.6%     97.6%  78.9%         84%       69%       90%       78%       85%
+llm16:p2d           84.3%     96.9%  78.6%         75%       66%       90%       89%       88%
+llm24:p2d           80.4%     96.7%  69.8%         73%       69%       85%       80%       84%
+llm32:p2d           77.8%     94.5%  62.1%         71%       69%       87%       74%       80%
+Text rule on the same 908 clips (repeated word, short fragment + word, or filler token in the cascade's CTC transcript):
+{'block': '5% of 113', 'control': '6% of 454', 'filler': '11% of 114', 'part_word': '67% of 114', 'word_rep': '88% of 113'}
+=> about 68% stutter-vs-fluent accuracy from the text (6% false alarms on fluent clips); blocks are invisible in text.
+The TF-IDF row 'cascade' above underrates text: bag-of-n-grams cannot see that a word occurs twice.

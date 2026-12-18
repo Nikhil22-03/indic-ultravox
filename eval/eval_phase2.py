@@ -17,6 +17,10 @@ Parts (prompts identical to train/phase2_train.py: <|USER|> {prefix}[audio]{suff
                      and whether the stutter is kept (मु- मु- मुझे), dropped (मुझे) or the word is lost
        questions  -> answering: chrF to the teacher's reply to the fluent text, stuttered vs control
      --only-stutter runs just E (e.g. on the Phase 1 bridge before Phase 2 finishes)
+  --cascade evaluates the classic pipeline instead of a bridge, on the same items: IndicConformer's own CTC head
+     (greedy, told the true language) writes a transcript; transcription prompts return that transcript as is, and
+     every other prompt sends Krutrim the transcript as TEXT in the audio's place. English items are skipped
+     (IndicConformer has no English head).
 
   python eval/eval_phase2.py --bridges indic_ultravox_bridge_krutrim.pt runs/p2_v1/best_bridge.pt --data data/phase2_v1
 """
@@ -62,7 +66,8 @@ DEMO = [  # the notebook's Cell 12 test prompts (MMS-TTS audio in inference_test
 ]
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--bridges", nargs="+", required=True, help="bridge state_dict files (relative to ~/indic_ultravox ok)")
+ap.add_argument("--bridges", nargs="*", default=[], help="bridge state_dict files (relative to ~/indic_ultravox ok)")
+ap.add_argument("--cascade", action="store_true", help="evaluate the ASR -> text -> Krutrim pipeline instead of a bridge")
 ap.add_argument("--data", default=str(PROJ / "data" / "phase2_v1"), help="phase2_data.py output dir (val.jsonl, sources.json)")
 ap.add_argument("--blind-prompt", default=None, help="override the language-blind prompt (e.g. a phrasing unseen in training)")
 ap.add_argument("--out", default=str(PROJ / "eval" / ("phase2_" + time.strftime("%Y%m%d_%H%M"))))
@@ -82,6 +87,8 @@ ap.add_argument("--asr-teacher", action="store_true", help="also record the teac
 ap.add_argument("--rep-penalty", type=float, default=1.1, help="generation repetition_penalty (training samples use 1.0)")
 ap.add_argument("--seed", type=int, default=1234, help="same validation rows as eval_phase1.py")
 args = ap.parse_args()
+if not args.bridges and not args.cascade:
+    ap.error("give --bridges and/or --cascade")
 OUT = Path(args.out)
 OUT.mkdir(parents=True, exist_ok=True)
 DATA = Path(args.data)
@@ -276,6 +283,12 @@ ASR = [] if (args.only_stutter or args.only_qtrans) else asr_items()
 QA = [] if (args.only_stutter or args.only_asr) else qa_items()
 DEMO_ITEMS = [] if (args.only_stutter or args.only_asr or args.only_qtrans) else demo_items()
 STUT = [] if (args.only_asr or args.only_qtrans) else stutter_items()
+if args.cascade:  # IndicConformer has no English head: same items otherwise
+    ASR = [x for x in ASR if x["lang"] != "english"]
+    QA = [x for x in QA if x["lang"] != "english"]
+    DEMO_ITEMS = [x for x in DEMO_ITEMS if x["lang"] != "english"]
+    STUT = [x for x in STUT if x["lang"] != "english"]
+    log("cascade: English items dropped")
 if args.blind_prompt:
     BLIND = args.blind_prompt
     log(f"blind prompt overridden: {BLIND!r}")
@@ -306,6 +319,10 @@ encoder, preproc = build(mcfg["encoder"]), build(mcfg["preprocessor"])
 sd = torch.load(next(CONFORMER_DIR.glob("*.ckpt")), map_location="cpu")
 sd = sd.get("state_dict", sd)
 encoder.load_state_dict({k.replace("encoder.", ""): v for k, v in sd.items() if k.startswith("encoder.")}, strict=False)
+if args.cascade:
+    # IndicConformer's CTC head: one conv over 22 languages x 256 tokens + one shared blank (index 5632)
+    CTC_W = sd["ctc_decoder.decoder_layers.0.weight"].to(device).float()
+    CTC_B = sd["ctc_decoder.decoder_layers.0.bias"].to(device).float()
 del sd
 for m in (encoder, preproc):
     m.to(device).float().eval()
@@ -349,6 +366,40 @@ class UltravoxBridge(nn.Module):
 
 
 bridge = UltravoxBridge().to(device).float().eval()
+
+if args.cascade:
+    import sentencepiece as spm
+    LANG_CODE = {"hindi": "hi", "marathi": "mr", "bengali": "bn", "gujarati": "gu", "punjabi": "pa", "tamil": "ta",
+                 "telugu": "te", "kannada": "kn", "malayalam": "ml"}
+    CTC_LANGS = list(mcfg["tokenizer"]["langs"])  # the order of the 256-token blocks in the CTC head
+    SPM = {code: spm.SentencePieceProcessor(model_file=str(CONFORMER_DIR / mcfg["tokenizer"]["langs"][code]["model_path"].replace("nemo:", "")))
+           for code in LANG_CODE.values()}
+    WAV_LANG = {id(x["wav"]): x["lang"] for x in ASR + QA + DEMO_ITEMS + STUT}
+    _asr_cache = {}
+
+    @torch.no_grad()
+    def asr_text(wav):
+        """Greedy CTC transcript from IndicConformer itself, decoded with the clip's true language."""
+        key = id(wav)
+        if key not in _asr_cache:
+            code = LANG_CODE[WAV_LANG[key]]
+            off = 256 * CTC_LANGS.index(code)
+            sig = wav.unsqueeze(0).to(device)
+            with torch.autocast("cuda", enabled=False):
+                ps, pl = preproc(input_signal=sig, length=torch.tensor([wav.shape[0]], device=device))
+                out = encoder(audio_signal=ps, length=pl)
+                st = out[0] if isinstance(out, tuple) else out  # (1, 1024, T)
+                if st.shape[1] != 1024:
+                    st = st.transpose(1, 2)
+                logits = F.conv1d(st.float(), CTC_W, CTC_B)[0].T  # (T, 5633)
+            best = torch.cat([logits[:, off:off + 256], logits[:, 5632:5633]], dim=1).argmax(-1).tolist()
+            ids, prev = [], None
+            for t in best:  # collapse repeats, drop the blank (index 256 here)
+                if t != prev and t != 256:
+                    ids.append(t)
+                prev = t
+            _asr_cache[key] = SPM[code].decode(ids).strip()
+        return _asr_cache[key]
 tok = AutoTokenizer.from_pretrained(KRUTRIM, trust_remote_code=True, local_files_only=True)
 EOS = tok.eos_token_id
 PAD = tok.pad_token_id if tok.pad_token_id is not None else EOS
@@ -392,6 +443,11 @@ def gen_from_embeds(x, max_new):
 
 def student(wav, prefix="", suffix="", max_new=None):
     """Exactly the training layout: <|USER|> {prefix}[audio]{suffix}\n<|RESPONSE|>\n"""
+    if CASCADE_NOW:
+        text = asr_text(wav)
+        if prefix == BLIND or prefix.startswith("Repeat the following text, which is written in"):
+            return text  # a pipeline's transcription is the ASR output itself
+        return teacher(prefix + text + suffix, max_new)
     x = torch.cat([embed(T(ids_of("<|USER|> " + prefix))).float(), audio_emb(wav),
                    embed(T(ids_of(suffix + "\n<|RESPONSE|>\n"))).float()], dim=0)
     return gen_from_embeds(x, max_new or args.max_new)
@@ -476,14 +532,19 @@ def stutter_outcome(it, hyp):
 
 
 summary = {}
-for bpath in args.bridges:
-    bp = Path(bpath) if Path(bpath).is_absolute() else PROJ / bpath
-    sd = torch.load(bp, map_location="cpu", weights_only=False)
-    sd = sd.get("bridge", sd)  # accepts last.pt checkpoints too
-    bridge.load_state_dict(sd, strict=True)
-    bridge.eval()
-    name = str(bp.relative_to(PROJ)) if str(bp).startswith(str(PROJ)) else str(bp)
-    tag = re.sub(r"[^A-Za-z0-9._-]+", "_", name.removesuffix(".pt"))  # runs/p2b/best_bridge.pt -> runs_p2b_best_bridge
+CASCADE_NOW = False
+for bpath in args.bridges + (["CASCADE"] if args.cascade else []):
+    CASCADE_NOW = bpath == "CASCADE"
+    if CASCADE_NOW:
+        name, tag = "cascade: IndicConformer CTC (true language) -> text -> Krutrim", "cascade"
+    else:
+        bp = Path(bpath) if Path(bpath).is_absolute() else PROJ / bpath
+        sd = torch.load(bp, map_location="cpu", weights_only=False)
+        sd = sd.get("bridge", sd)  # accepts last.pt checkpoints too
+        bridge.load_state_dict(sd, strict=True)
+        bridge.eval()
+        name = str(bp.relative_to(PROJ)) if str(bp).startswith(str(PROJ)) else str(bp)
+        tag = re.sub(r"[^A-Za-z0-9._-]+", "_", name.removesuffix(".pt"))  # runs/p2b/best_bridge.pt -> runs_p2b_best_bridge
     log(f"=== bridge {name}")
     rows, t0 = [], time.time()
     # A + B: transcription

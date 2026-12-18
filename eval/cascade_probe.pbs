@@ -1,0 +1,16 @@
+#!/bin/bash
+#PBS -N uvx_cascade
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=08:00:00
+#PBS -j oe
+#PBS -o eval/cascade_vs_bridge.log
+# Cascade baseline: IndicConformer CTC transcript -> Krutrim as text, vs the Phase 2d bridge, same items (no English).
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+set -e
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+echo "host: $(hostname)  job: $PBS_JOBID  start: $(date)"
+python eval/eval_phase2.py --bridges runs/p2d/best_bridge.pt --cascade --data data/phase2_v3 --qtrans --out eval/cascade_vs_bridge
+echo "end: $(date)"

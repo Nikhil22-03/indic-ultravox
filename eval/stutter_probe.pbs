@@ -1,0 +1,16 @@
+#!/bin/bash
+#PBS -N uvx_stut_probe
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb
+#PBS -l place=scatter:shared
+#PBS -l walltime=03:00:00
+#PBS -j oe
+#PBS -o eval/stutter_probe.log
+# Linear probes: does stutter information survive encoder -> bridge -> Krutrim layers, vs a cascade transcript?
+source /apps/anaconda3/bin/activate my_ultravox
+cd "${PBS_O_WORKDIR:-$HOME/indic_ultravox}"
+set -e
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 PYTHONUNBUFFERED=1
+echo "host: $(hostname)  job: $PBS_JOBID  start: $(date)"
+python eval/stutter_probe.py --out eval/stutter_probe
+echo "end: $(date)"

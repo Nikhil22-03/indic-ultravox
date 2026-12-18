@@ -1,0 +1,261 @@
+bridge: runs/p2d/best_bridge.pt
+set                                   n     WER     CER  script   echo  chrF-t  judge  j-tch
+asr_aware/bengali                    50   13.7%    3.0%    100%   nan%     nan   nan%   nan%
+asr_aware/gujarati                   50   11.5%    2.9%    100%   nan%     nan   nan%   nan%
+asr_aware/hindi                      50    7.0%    2.0%    100%   nan%     nan   nan%   nan%
+asr_aware/kannada                    50   19.4%    2.8%    100%   nan%     nan   nan%   nan%
+asr_aware/malayalam                  50   26.0%    4.2%    100%   nan%     nan   nan%   nan%
+asr_aware/marathi                    50   11.0%    2.3%    100%   nan%     nan   nan%   nan%
+asr_aware/punjabi                    50   13.3%    4.6%    100%   nan%     nan   nan%   nan%
+asr_aware/tamil                      50   26.6%    4.9%    100%   nan%     nan   nan%   nan%
+asr_aware/telugu                     50   19.2%    3.5%    100%   nan%     nan   nan%   nan%
+asr_blind/bengali                    30   13.0%    3.2%    100%   nan%     nan   nan%   nan%
+asr_blind/gujarati                   30   14.4%    4.2%    100%   nan%     nan   nan%   nan%
+asr_blind/hindi                      30    6.5%    1.6%    100%   nan%     nan   nan%   nan%
+asr_blind/kannada                    30   17.4%    2.3%    100%   nan%     nan   nan%   nan%
+asr_blind/malayalam                  30   23.8%    4.1%    100%   nan%     nan   nan%   nan%
+asr_blind/marathi                    30   10.0%    3.0%    100%   nan%     nan   nan%   nan%
+asr_blind/punjabi                    30   14.0%    5.1%    100%   nan%     nan   nan%   nan%
+asr_blind/tamil                      30   24.6%    6.2%    100%   nan%     nan   nan%   nan%
+asr_blind/telugu                     30   19.6%    4.1%    100%   nan%     nan   nan%   nan%
+demo/lang=hindi                     8.0    nan%    nan%    100%     0%    65.3    89%    89%
+demo/mms-demo                       8.0    nan%    nan%    100%     0%    65.3    89%    89%
+qa_direct/lang=bengali             15.0    nan%    nan%    100%    33%    51.4    91%    89%
+qa_direct/lang=gujarati            15.0    nan%    nan%    100%    67%    45.5    95%    95%
+qa_direct/lang=hindi               15.0    nan%    nan%     93%    53%    38.3    93%    95%
+qa_direct/lang=kannada             15.0    nan%    nan%     87%    60%    37.1    92%    90%
+qa_direct/lang=malayalam           15.0    nan%    nan%    100%    20%    47.4    95%    94%
+qa_direct/lang=marathi             15.0    nan%    nan%    100%    40%    52.3    97%    97%
+qa_direct/lang=punjabi             15.0    nan%    nan%     93%    47%    39.6    96%    93%
+qa_direct/lang=tamil               15.0    nan%    nan%    100%    53%    56.6    93%    94%
+qa_direct/lang=telugu              15.0    nan%    nan%     93%    40%    35.0    94%    96%
+qa_direct/real                    135.0    nan%    nan%     96%    46%    44.8    94%    94%
+qa_question/indicf5               309.0    nan%    nan%     99%    17%    47.4    93%    94%
+qa_question/lang=bengali           31.0    nan%    nan%     97%    16%    42.7    92%    93%
+qa_question/lang=gujarati          40.0    nan%    nan%    100%     5%    49.8    93%    94%
+qa_question/lang=hindi             40.0    nan%    nan%    100%    10%    50.8    91%    90%
+qa_question/lang=kannada           10.0    nan%    nan%    100%     0%    47.5    92%    96%
+qa_question/lang=malayalam         40.0    nan%    nan%    100%    40%    50.0    92%    93%
+qa_question/lang=marathi           28.0    nan%    nan%     96%    21%    46.5    95%    95%
+qa_question/lang=punjabi           40.0    nan%    nan%     98%    15%    41.8    96%    95%
+qa_question/lang=tamil             40.0    nan%    nan%    100%    22%    51.6    94%    96%
+qa_question/lang=telugu            40.0    nan%    nan%    100%    12%    45.0    93%    94%
+qtrans_aware/ALL                    309   15.7%    5.4%    100%     2%     nan   nan%   nan%
+qtrans_aware/bengali                 31   19.1%    6.4%    100%     0%     nan   nan%   nan%
+qtrans_aware/gujarati                40   19.3%    5.2%    100%     2%     nan   nan%   nan%
+qtrans_aware/hindi                   40    6.0%    2.7%    100%     0%     nan   nan%   nan%
+qtrans_aware/kannada                 10   17.5%    5.8%    100%     0%     nan   nan%   nan%
+qtrans_aware/malayalam               40   17.2%    5.7%    100%     0%     nan   nan%   nan%
+qtrans_aware/marathi                 28   16.5%    4.5%    100%     4%     nan   nan%   nan%
+qtrans_aware/punjabi                 40   21.0%   12.7%     98%     8%     nan   nan%   nan%
+qtrans_aware/tamil                   40   14.0%    3.1%    100%     0%     nan   nan%   nan%
+qtrans_aware/telugu                  40   17.9%    3.5%    100%     0%     nan   nan%   nan%
+qtrans_blind/ALL                    309   20.4%    8.8%     99%     3%     nan   nan%   nan%
+qtrans_blind/bengali                 31   27.1%   13.7%     97%     6%     nan   nan%   nan%
+qtrans_blind/gujarati                40   30.7%   13.5%    100%     8%     nan   nan%   nan%
+qtrans_blind/hindi                   40   14.9%   10.7%    100%     0%     nan   nan%   nan%
+qtrans_blind/kannada                 10   20.6%    6.1%    100%     0%     nan   nan%   nan%
+qtrans_blind/malayalam               40   16.9%    5.3%    100%     0%     nan   nan%   nan%
+qtrans_blind/marathi                 28   16.9%    5.7%     96%     4%     nan   nan%   nan%
+qtrans_blind/punjabi                 40   24.2%   18.1%     95%     8%     nan   nan%   nan%
+qtrans_blind/tamil                   40   14.5%    3.1%    100%     0%     nan   nan%   nan%
+qtrans_blind/telugu                  40   21.1%    4.2%    100%     0%     nan   nan%   nan%
+qtrans_*: transcription prompts on spoken questions; the echo column = share ANSWERED instead (chrF to the question < 50)
+demo prompts (student | teacher):
+  Q: भारत की राजधानी क्या है?
+     student: भारत की राजधानी नई दिल्ली है।
+     teacher: भारत की राजधानी नई दिल्ली है।
+  Q: सूरज हमारी पृथ्वी से कितनी दूर है?
+     student: सूरज हमारी पृथ्वी से लगभग 93 मिलियन मील (150 मिलियन किलोमीटर) दूर है। इस दूरी को खगोलीय इकाइयों में भी व्यक्त किया जा सकता है, जैसे कि प्रकाश-वर्ष। एक
+     teacher: सूरज हमारी पृथ्वी से लगभग 93 मिलियन मील (150 मिलियन किलोमीटर) दूर है। इस दूरी को खगोलीय इकाइयों में भी व्यक्त किया जा सकता है, जैसे कि प्रकाश-वर्ष, जो
+  Q: महात्मा गांधी का जन्म कब हुआ था?
+     student: महात्मा गांधी का जन्म 2 अक्टूबर, 1869 को हुआ था।
+     teacher: महात्मा गांधी का जन्म 2 अक्टूबर, 1869 को हुआ था।
+  Q: आज मौसम कैसा है?
+     student: मौसम कैसा है, यह जानने के लिए आप कई तरीकों से पता कर सकते हैं। यहां कुछ विधियाँ दी गई हैं:
+
+1. मौसम ऐप्स: अपने स्मार्टफोन पर मौसम ऐप डाउनलोड करके, आप 
+     teacher: To provide you with the current weather, I would need to know your location. However, if you are looking for a general description of the weather toda
+  Q: मुझे एक अच्छी किताब सुझाओ।
+     student: यह एक कठिन काम हो सकता है, लेकिन मैं आपको एक ऐसी पुस्तक सुझा सकता हूं जो विभिन्न शैलियों और विषयों को ध्यान में रखते हुए कई लोगों द्वारा सराही गई है।
+
+     teacher: यह एक कठिन काम हो सकता है क्योंकि विषय और लेखक की प्राथमिकताएं व्यक्ति से दूसरे तक भिन्न होती हैं। फिर भी, मैं आपको एक ऐसी किताब का सुझाव दूंगा जो कई 
+  Q: खुश रहने के कुछ तरीके बताओ।
+     student: 1. कृतज्ञता का अभ्यास करें: अपने जीवन में अच्छी चीजों पर ध्यान दें और उनके लिए आभार व्यक्त करें।
+
+2. नियमित रूप से व्यायाम करें: शारीरिक गतिविधि आपको 
+     teacher: 1. कृतज्ञता का अभ्यास करें: अपने जीवन में अच्छी चीजों पर ध्यान दें और उनके लिए आभार व्यक्त करें।
+
+2. नियमित रूप से व्यायाम करें: शारीरिक गतिविधि आपको 
+  Q: चाय कैसे बनाते हैं?
+     student: शाय बनाने की विधि:
+
+सामग्री:
+- 2 कप दूध (पूर्ण वसा)
+- 1/4 चम्मच नमक
+- 1 बड़ा चम्मच चीनी
+- 1 पैकेट संघनित दूध (वैकल्पिक)
+- टॉपिंग के लिए फल और अखरोट (व
+     teacher: चाय बनाने की एक सरल विधि:
+
+सामग्री:
+- 2 चम्मच चाय की पत्ती (काली, हरी या अपनी पसंद की कोई भी)
+- 4 कप पानी
+- 1/2 नींबू (वैकल्पिक, स्वाद बढ़ाने और मदद क
+  Q: आज रात के लिए कोई अच्छी फिल्म बताओ।
+     student: आज रात के लिए एक अच्छी फिल्म हो सकती है "द शैशैंक रिडेम्पशन" (1994), जो एक महान ड्रामा/क्राइम फिल्म है। इसे स्टीवन स्पीलबर्ग द्वारा निर्देशित और टिम र
+     teacher: आज रात के लिए एक अच्छी फिल्म हो सकती है "द शैशैंक रिडेम्पशन" (1994), जो एक महान ड्रामा और क्राइम फिल्म है। इसे स्टीवन स्पीलबर्ग ने निर्देशित किया था, 
+stuttered speech (each type vs its fluent controls, same sentences + voices):
+  statements     n  WER-fluent  control  WER-verbatim   kept  dropped  lost  truncated
+  part_word     71       27.8%    19.6%         30.5%    48%      41%   11%     1% (ctl 1%)
+  word_rep      72       24.7%    15.5%         19.1%    60%      24%   17%     0% (ctl 1%)
+  filler        72       19.7%    15.3%         20.9%    12%      62%   25%     0% (ctl 0%)
+  block         71       19.2%    18.5%             -      -        -     -     0% (ctl 0%)
+  questions      n  chrF-teacher  control   echo  ctl echo  script
+  part_word     43          46.0     45.5    19%       21%     98%
+  word_rep      41          46.7     45.9    24%       22%     98%
+  filler        42          42.4     46.6     7%       10%     98%
+  block         42          41.5     45.2    12%        7%    100%
+  examples (verbatim | model):
+   [part_word/hindi] फि- फि- फि- फिलहाल एजेंसी ने निम्न निवेश ग्रेड दे रखा है
+      -> फीफी फीफी फिलहाल एजेंसी ने निम्न निवेश ग्रेड दे रखा है  (kept)
+   [part_word/hindi] के- के- केस दर्ज कर पुलिस मामले की जांच कर रही है
+      -> के के केस दर्ज कर पुलिस मामले की जांच कर रही है  (kept)
+   [word_rep/hindi] इसके इसके लिए आम लोगों से सुझाव एवं प्रतिक्रिया मांगी गई है
+      -> इसके लिए आम लोगों से सुझाव एवं प्रतिक्रिया मांगी गई है  (dropped)
+   [word_rep/hindi] चीन में बहुत प्राचीन काल काल का क्रमबद्ध इतिहास सुरक्षित है
+      -> चीन में बहुत प्राचीनकाल का क्रमबद्ध इतिहास सुरक्षित है  (lost)
+   [filler/hindi] हेब्रोन में अं सबसे प्रसिद्ध ऐतिहासिक स्थल कुलपति की गुफा है
+      -> हेब्रोन में सबसे प्रसिद्ध ऐतिहासिक स्थल कुलपति की गुफा है।  (dropped)
+   [filler/hindi] खेल के क्षेत्र में अभयानंद अं ने चक दे बिहार का जुमला उछाल रखा है
+      -> खेल के क्षेत्र में अभिनंदन और चकदे बिहार का जुमला उछाल रखा है  (lost)
+
+bridge: cascade: IndicConformer CTC (true language) -> text -> Krutrim
+set                                   n     WER     CER  script   echo  chrF-t  judge  j-tch
+asr_aware/bengali                    50   13.5%    2.6%    100%   nan%     nan   nan%   nan%
+asr_aware/gujarati                   50   10.5%    2.7%    100%   nan%     nan   nan%   nan%
+asr_aware/hindi                      50    7.0%    1.9%    100%   nan%     nan   nan%   nan%
+asr_aware/kannada                    50   16.6%    2.6%    100%   nan%     nan   nan%   nan%
+asr_aware/malayalam                  50   24.7%    3.9%    100%   nan%     nan   nan%   nan%
+asr_aware/marathi                    50    8.9%    1.8%    100%   nan%     nan   nan%   nan%
+asr_aware/punjabi                    50    9.9%    2.9%    100%   nan%     nan   nan%   nan%
+asr_aware/tamil                      50   22.8%    3.4%    100%   nan%     nan   nan%   nan%
+asr_aware/telugu                     50   19.7%    3.6%    100%   nan%     nan   nan%   nan%
+asr_blind/bengali                    30   12.7%    2.5%    100%   nan%     nan   nan%   nan%
+asr_blind/gujarati                   30   13.5%    3.6%    100%   nan%     nan   nan%   nan%
+asr_blind/hindi                      30    5.6%    1.7%    100%   nan%     nan   nan%   nan%
+asr_blind/kannada                    30   17.7%    2.6%    100%   nan%     nan   nan%   nan%
+asr_blind/malayalam                  30   24.4%    3.6%    100%   nan%     nan   nan%   nan%
+asr_blind/marathi                    30    8.5%    1.8%    100%   nan%     nan   nan%   nan%
+asr_blind/punjabi                    30    9.1%    2.7%    100%   nan%     nan   nan%   nan%
+asr_blind/tamil                      30   18.7%    2.9%    100%   nan%     nan   nan%   nan%
+asr_blind/telugu                     30   21.8%    3.9%    100%   nan%     nan   nan%   nan%
+demo/lang=hindi                     8.0    nan%    nan%     88%     0%    56.4    94%    89%
+demo/mms-demo                       8.0    nan%    nan%     88%     0%    56.4    94%    89%
+qa_direct/lang=bengali             15.0    nan%    nan%    100%    27%    75.9    91%    89%
+qa_direct/lang=gujarati            15.0    nan%    nan%     93%    47%    59.8    93%    95%
+qa_direct/lang=hindi               15.0    nan%    nan%    100%     0%    85.7    96%    95%
+qa_direct/lang=kannada             15.0    nan%    nan%     80%     7%    74.6    89%    90%
+qa_direct/lang=malayalam           15.0    nan%    nan%    100%     7%    69.7    93%    94%
+qa_direct/lang=marathi             15.0    nan%    nan%     93%    27%    63.8    95%    97%
+qa_direct/lang=punjabi             15.0    nan%    nan%    100%    20%    74.3    94%    93%
+qa_direct/lang=tamil               15.0    nan%    nan%    100%    27%    79.2    94%    94%
+qa_direct/lang=telugu              15.0    nan%    nan%    100%    33%    54.1    94%    96%
+qa_direct/real                    135.0    nan%    nan%     96%    21%    70.8    93%    94%
+qa_question/indicf5               309.0    nan%    nan%     98%    12%    55.8    93%    94%
+qa_question/lang=bengali           31.0    nan%    nan%     97%    13%    52.0    92%    93%
+qa_question/lang=gujarati          40.0    nan%    nan%     98%     5%    55.2    93%    94%
+qa_question/lang=hindi             40.0    nan%    nan%     98%     8%    62.9    91%    90%
+qa_question/lang=kannada           10.0    nan%    nan%    100%     0%    65.1    87%    96%
+qa_question/lang=malayalam         40.0    nan%    nan%     98%    22%    59.8    92%    93%
+qa_question/lang=marathi           28.0    nan%    nan%    100%    18%    54.9    95%    95%
+qa_question/lang=punjabi           40.0    nan%    nan%     98%     5%    49.5    96%    95%
+qa_question/lang=tamil             40.0    nan%    nan%    100%    20%    53.2    93%    96%
+qa_question/lang=telugu            40.0    nan%    nan%    100%     8%    55.6    92%    94%
+qtrans_aware/ALL                    309   15.1%    3.8%    100%     0%     nan   nan%   nan%
+qtrans_aware/bengali                 31   17.9%    4.5%    100%     0%     nan   nan%   nan%
+qtrans_aware/gujarati                40   17.0%    4.0%    100%     2%     nan   nan%   nan%
+qtrans_aware/hindi                   40    6.0%    2.2%    100%     0%     nan   nan%   nan%
+qtrans_aware/kannada                 10   25.8%    6.2%    100%     0%     nan   nan%   nan%
+qtrans_aware/malayalam               40   16.9%    4.2%    100%     0%     nan   nan%   nan%
+qtrans_aware/marathi                 28   14.8%    3.2%    100%     0%     nan   nan%   nan%
+qtrans_aware/punjabi                 40   14.2%    4.5%    100%     0%     nan   nan%   nan%
+qtrans_aware/tamil                   40   22.6%    4.6%    100%     0%     nan   nan%   nan%
+qtrans_aware/telugu                  40   15.4%    2.3%    100%     0%     nan   nan%   nan%
+qtrans_blind/ALL                    309   15.1%    3.8%    100%     0%     nan   nan%   nan%
+qtrans_blind/bengali                 31   17.9%    4.5%    100%     0%     nan   nan%   nan%
+qtrans_blind/gujarati                40   17.0%    4.0%    100%     2%     nan   nan%   nan%
+qtrans_blind/hindi                   40    6.0%    2.2%    100%     0%     nan   nan%   nan%
+qtrans_blind/kannada                 10   25.8%    6.2%    100%     0%     nan   nan%   nan%
+qtrans_blind/malayalam               40   16.9%    4.2%    100%     0%     nan   nan%   nan%
+qtrans_blind/marathi                 28   14.8%    3.2%    100%     0%     nan   nan%   nan%
+qtrans_blind/punjabi                 40   14.2%    4.5%    100%     0%     nan   nan%   nan%
+qtrans_blind/tamil                   40   22.6%    4.6%    100%     0%     nan   nan%   nan%
+qtrans_blind/telugu                  40   15.4%    2.3%    100%     0%     nan   nan%   nan%
+qtrans_*: transcription prompts on spoken questions; the echo column = share ANSWERED instead (chrF to the question < 50)
+demo prompts (student | teacher):
+  Q: भारत की राजधानी क्या है?
+     student: भारत की राजधानी नई दिल्ली है।
+     teacher: भारत की राजधानी नई दिल्ली है।
+  Q: सूरज हमारी पृथ्वी से कितनी दूर है?
+     student: सूरज हमारी पृथ्वी से लगभग 93 मिलियन मील (150 मिलियन किलोमीटर) दूर है। इस दूरी को खगोलीय इकाइयों में भी व्यक्त किया जा सकता है, जैसे कि प्रकाश-वर्ष। एक
+     teacher: सूरज हमारी पृथ्वी से लगभग 93 मिलियन मील (150 मिलियन किलोमीटर) दूर है। इस दूरी को खगोलीय इकाइयों में भी व्यक्त किया जा सकता है, जैसे कि प्रकाश-वर्ष, जो
+  Q: महात्मा गांधी का जन्म कब हुआ था?
+     student: महात्मा गांधी का जन्म 2 अक्टूबर, 1869 को हुआ था।
+     teacher: महात्मा गांधी का जन्म 2 अक्टूबर, 1869 को हुआ था।
+  Q: आज मौसम कैसा है?
+     student: To provide you with the current weather information, I would need to know your location. However, if you are looking for general information about the
+     teacher: To provide you with the current weather, I would need to know your location. However, if you are looking for a general description of the weather toda
+  Q: मुझे एक अच्छी किताब सुझाओ।
+     student: "द कैचर इन द राई" - यह एक उत्कृष्ट उपन्यास है, जिसे जे.डी. सैलिंगर ने लिखा है। इस पुस्तक में होल्डन कॉलफील्ड, एक परेशान और विद्रोही किशोर की कहानी बता
+     teacher: यह एक कठिन काम हो सकता है क्योंकि विषय और लेखक की प्राथमिकताएं व्यक्ति से दूसरे तक भिन्न होती हैं। फिर भी, मैं आपको एक ऐसी किताब का सुझाव दूंगा जो कई 
+  Q: खुश रहने के कुछ तरीके बताओ।
+     student: 1. व्यायाम करें और बाहर टहलें: शारीरिक गतिविधि आपके मनोदशा को बढ़ाने, तनाव कम करने और समग्र कल्याण में सुधार करने में मदद करती है।
+
+2. प्रकृति में समय
+     teacher: 1. कृतज्ञता का अभ्यास करें: अपने जीवन में अच्छी चीजों पर ध्यान दें और उनके लिए आभार व्यक्त करें।
+
+2. नियमित रूप से व्यायाम करें: शारीरिक गतिविधि आपको 
+  Q: चाय कैसे बनाते हैं?
+     student: शाय बनाने की विधि:
+
+सामग्री:
+- 2 कप दूध (पूर्ण वसा)
+- 1/4 चम्मच नमक
+- 1 बड़ा चम्मच चीनी
+- 1 पैकेट सूखा दही (वैकल्पिक)
+- 1/2 छोटा चम्मच बेकिंग पाउडर
+- 
+     teacher: चाय बनाने की एक सरल विधि:
+
+सामग्री:
+- 2 चम्मच चाय की पत्ती (काली, हरी या अपनी पसंद की कोई भी)
+- 4 कप पानी
+- 1/2 नींबू (वैकल्पिक, स्वाद बढ़ाने और मदद क
+  Q: आज रात के लिए कोई अच्छी फिल्म बताओ।
+     student: आज रात के लिए एक अच्छी फ़िल्म हो सकती है "इंटरस्टेलर" (2014), जो एक विज्ञान-फ़ाई फ़ंतासी फ़िल्म है। इसे क्रिस्टोफर नोलन ने निर्देशित और लिखा है, और इस
+     teacher: आज रात के लिए एक अच्छी फिल्म हो सकती है "द शैशैंक रिडेम्पशन" (1994), जो एक महान ड्रामा और क्राइम फिल्म है। इसे स्टीवन स्पीलबर्ग ने निर्देशित किया था, 
+stuttered speech (each type vs its fluent controls, same sentences + voices):
+  statements     n  WER-fluent  control  WER-verbatim   kept  dropped  lost  truncated
+  part_word     71       33.9%    15.6%         26.2%    83%      13%    4%     1% (ctl 1%)
+  word_rep      72       26.0%    14.0%         14.9%    78%      11%   11%     0% (ctl 0%)
+  filler        72       19.7%    13.1%         20.0%    21%      54%   25%     0% (ctl 0%)
+  block         71       16.6%    12.9%             -      -        -     -     0% (ctl 0%)
+  questions      n  chrF-teacher  control   echo  ctl echo  script
+  part_word     43          46.7     61.5    19%       19%     98%
+  word_rep      41          53.3     52.8    12%       15%    100%
+  filler        42          47.9     48.2     2%        2%     93%
+  block         42          49.1     51.9    14%       21%    100%
+  examples (verbatim | model):
+   [part_word/hindi] फि- फि- फि- फिलहाल एजेंसी ने निम्न निवेश ग्रेड दे रखा है
+      -> फी फी फी फ़िलहाल एजेंसी ने निम्न निवेश ग्रेड दे रखा है  (kept)
+   [part_word/hindi] के- के- केस दर्ज कर पुलिस मामले की जांच कर रही है
+      -> के के केस दर्ज कर पुलिस मामले की जांच कर रही है  (kept)
+   [word_rep/hindi] इसके इसके लिए आम लोगों से सुझाव एवं प्रतिक्रिया मांगी गई है
+      -> इसके लिए आम लोगों से सुझाव एवं प्रतिक्रिया मांगी गई है  (dropped)
+   [word_rep/hindi] चीन में बहुत प्राचीन काल काल का क्रमबद्ध इतिहास सुरक्षित है
+      -> चीन में बहुत प्राचीन काल काल का क्रमबद्ध इतिहास सुरक्षित है  (kept)
+   [filler/hindi] हेब्रोन में अं सबसे प्रसिद्ध ऐतिहासिक स्थल कुलपति की गुफा है
+      -> हेब्रोन में असबसे प्रसिद्ध ऐतिहासिक स्थल कुलपति की गुफा है  (lost)
+   [filler/hindi] खेल के क्षेत्र में अभयानंद अं ने चक दे बिहार का जुमला उछाल रखा है
+      -> खेल के क्षेत्र में अभ्यानंद अ चकदे बिहार का जुमला उछाल रखा है  (lost)
