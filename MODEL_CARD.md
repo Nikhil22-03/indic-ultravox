@@ -39,6 +39,10 @@ The model uses the [Ultravox](https://github.com/fixie-ai/ultravox) design:
 The bridge turns encoder frames into vectors that Krutrim reads as if they were text tokens.
 Neither the encoder nor the LLM is modified, so Krutrim's own text behaviour is untouched.
 
+This began as a B.Tech summer research project at BIT Mesra (Department of CSE), supervised by
+Dr. Md Shah Fahad. The longer-term aim is stuttering assessment and therapy support in Indian
+languages; the model does not diagnose anything.
+
 ## What it can do
 
 | Use | How to prompt | Quality (details below) |
@@ -176,6 +180,33 @@ Stuttered questions are answered about as well as their fluent versions (chrF 41
 45-47). Compared with Phase 2c, WER on stuttered speech is 3-4 points lower, but part-word and
 word repetitions are written out less often (48% and 60%, down from 58% and 67%).
 
+### Compared with a cascaded pipeline
+
+A cascade lets a speech recogniser write a transcript and gives the LLM that text. It was run on the
+same items (English excluded), using IndicConformer's own CTC decoder told the correct language,
+with its transcript fed to the same Krutrim.
+
+| | This model | Cascade |
+|---|---|---|
+| Transcription WER, mean of 9 languages | 16.4% | 14.8% |
+| Spoken questions: answer judged acceptable | 93% | 93% |
+| Repeats a spoken question instead of answering | 17% | 12% |
+| Stuttered repetitions written out (part-word / whole word) | 48% / 60% | 83% / 78% |
+
+**On words and answers, the cascade matches or beats this model.** What the audio route adds is
+information a transcript cannot carry. Linear probes, trained on 908 synthetic stuttered and fluent
+clips and cross-validated by sentence, told stuttered from fluent speech with these accuracies:
+
+| What the probe sees | Stuttered vs fluent (chance 50%) | Silent blocks caught |
+|---|---|---|
+| The cascade's transcript (rule-based) | ~68% | ~5% |
+| The bridge's output (what Krutrim reads) | 79% | 89% |
+| Krutrim's layer 16 of 32 | 84% | 75% |
+
+Krutrim represents stuttering better than it writes it out, because training only asked it to
+match a clean transcript. Details and caveats are in the
+[GitHub README](https://github.com/Nikhil22-03/indic-ultravox#compared-with-a-cascaded-pipeline).
+
 ### Progress across stages
 
 | | Phase 1 | Phase 2 | Phase 2c | Phase 2d (this release) |
@@ -189,6 +220,8 @@ word repetitions are written out less often (48% and 60%, down from 58% and 67%)
 
 ## Limitations
 
+- **A cascade using IndicConformer's own transcript matches or beats this model** on
+  transcription and answering (see "Compared with a cascaded pipeline").
 - **English is not supported** (about 25% WER).
 - **A spoken question is occasionally answered instead of transcribed** (2% with no language
   named, 1% with it). Phase 2c did this 12% of the time; Phase 2d added training for it. The

@@ -22,7 +22,8 @@ under the Krutrim Community License 1.0.
 
 ## Why this project
 
-This started as a B.Tech summer research project at BIT Mesra (Department of CSE). The aim was an
+This started as a B.Tech summer research project at BIT Mesra (Department of CSE), supervised by
+Dr. Md Shah Fahad. The aim was an
 *early-fusion* speech LLM for Indian languages: instead of writing the speech down first and
 handing the LLM a transcript, give the LLM the audio itself.
 
@@ -266,7 +267,8 @@ qsub -v BRIDGES="runs/p2d/best_bridge.pt" eval/eval_phase2.pbs
 - [AI4Bharat](https://github.com/AI4Bharat) for IndicConformer, Kathbath and IndicF5.
 - [Fixie.ai](https://github.com/fixie-ai/ultravox) for the Ultravox design and training recipe.
 - Cohere For AI for the Aya dataset.
-- BIT Mesra for the "Rachel" GPU cluster. This was a college research project.
+- Dr. Md Shah Fahad (Department of CSE, BIT Mesra) for supervising the research project.
+- BIT Mesra for the "Rachel" GPU cluster.
 
 ## Implementation notes
 
