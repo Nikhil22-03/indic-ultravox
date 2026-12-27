@@ -48,7 +48,7 @@ languages; the model does not diagnose anything.
 | Use | How to prompt | Quality (details below) |
 |---|---|---|
 | Answer a spoken question | `<|USER|> [audio]\n<|RESPONSE|>\n` | Krutrim-as-judge rates 93% of answers acceptable (Krutrim reading the text: 94%) |
-| Transcribe, language named | `Repeat the following text, which is written in Hindi, as it is without any explanation: [audio]` | WER 7.0% (Hindi) to 26.6% (Tamil) |
+| Transcribe, language named | `Repeat the following text, which is written in Hindi, as it is without any explanation: [audio]` | Read speech: WER 7.0% (Hindi) to 26.6% (Tamil). Everyday speech: 44.9% on average |
 | Transcribe, language not named | `Repeat the following text, without any explanation: [audio]`, or a new phrasing | WER 6.5-7.7% (Hindi) to 24.6-27.2% (Tamil); output in the right script 100% of the time |
 | Transcribe a spoken question | either transcription prompt | the question is written out, not answered, 98-99% of the time; WER 15.5% (language named), 19.7% (not named) |
 | Stuttered speech | as above | answers as well as for fluent speech; transcripts keep 48-60% of sound and word repetitions |
@@ -146,6 +146,10 @@ prompt. None of the 900 outputs added a wrapper such as "The speaker says: …" 
 Compared with Phase 2c, the unseen phrasings are better in Marathi and, for phrasing B, in Hindi
 and Gujarati, and worse in Tamil (about 23-24% in Phase 2c, 27% now) and Telugu (17-18%, now 18-19%).
 
+**Everyday speech is much harder.** Kathbath is read speech, and this model's transcription
+training used only read and synthetic speech. On 360 unscripted IndicVoices clips (40 per language, language named), WER averages 44.9%,
+against 35.2% for IndicConformer's own transcript.
+
 **Answering:** 309 spoken questions (IndicF5 voices) and 150 real recordings used directly as
 the prompt.
 
@@ -188,20 +192,26 @@ with its transcript fed to the same Krutrim.
 
 | | This model | Cascade |
 |---|---|---|
-| Transcription WER, mean of 9 languages | 16.4% | 14.8% |
+| Transcription WER, read speech, mean of 9 languages | 16.4% | 14.8% |
+| Transcription WER, everyday speech, mean of 9 languages | 44.9% | 35.2% |
 | Spoken questions: answer judged acceptable | 93% | 93% |
 | Repeats a spoken question instead of answering | 17% | 12% |
 | Stuttered repetitions written out (part-word / whole word) | 48% / 60% | 83% / 78% |
 
-**On words and answers, the cascade matches or beats this model.** What the audio route adds is
-information a transcript cannot carry. Linear probes, trained on 908 synthetic stuttered and fluent
-clips and cross-validated by sentence, told stuttered from fluent speech with these accuracies:
+**On words and answers, the cascade matches or beats this model**, and on everyday speech it is
+clearly better. The audio route does carry information that a plain transcript leaves out. Linear
+probes, trained on 908 synthetic stuttered and fluent clips and cross-validated by sentence, told stuttered from fluent speech with these accuracies:
 
 | What the probe sees | Stuttered vs fluent (chance 50%) | Silent blocks caught |
 |---|---|---|
 | The cascade's transcript (rule-based) | ~68% | ~5% |
+| The cascade's transcript, a slightly better rule | 72% | 5% |
+| That rule plus a pause timer (any silence over about 0.7 s) | 84% | 99% |
 | The bridge's output (what Krutrim reads) | 79% | 89% |
 | Krutrim's layer 16 of 32 | 84% | 75% |
+
+The blocks in this synthetic set are plain silence, so a simple pause timer catches nearly all of them.
+They are therefore not evidence that the audio route beats a cascade.
 
 Krutrim represents stuttering better than it writes it out, because training only asked it to
 match a clean transcript. Details and caveats are in the
@@ -222,6 +232,7 @@ match a clean transcript. Details and caveats are in the
 
 - **A cascade using IndicConformer's own transcript matches or beats this model** on
   transcription and answering (see "Compared with a cascaded pipeline").
+- **Everyday speech is transcribed poorly:** 44.9% WER, against 35.2% for IndicConformer's own transcript.
 - **English is not supported** (about 25% WER).
 - **A spoken question is occasionally answered instead of transcribed** (2% with no language
   named, 1% with it). Phase 2c did this 12% of the time; Phase 2d added training for it. The

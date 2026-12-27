@@ -84,6 +84,11 @@ Every score uses audio the model never saw in training.
 Tamil and Malayalam pack many parts into one long word, so one wrong suffix costs a whole word.
 Their character error rate is 4-5%.
 
+**These clips are read speech. On everyday speech the model does much worse:** its word error rate
+is 44.9% averaged over the nine languages, against 35.2% for IndicConformer's own transcript (360
+unscripted IndicVoices clips, 40 per language, language named in the prompt). Its transcription
+training used only read and synthetic speech.
+
 **Spoken questions** (309 questions in nine languages):
 
 | | Phase 1 | Final (Phase 2d) |
@@ -120,6 +125,7 @@ decoder.
 | | Ours (Phase 2d) | Cascade |
 |---|---|---|
 | Transcription WER, mean of 9 languages (Kathbath, 450 clips) | 16.4% | 14.8% |
+| Transcription WER, everyday speech (IndicVoices, 360 clips) | 44.9% | 35.2% |
 | Transcribing the 309 spoken questions, WER | 15.7% | 15.1% |
 | Spoken questions: answer judged acceptable | 93% | 93% |
 | Real-speech instructions: answer judged acceptable | 94% | 93% |
@@ -127,9 +133,9 @@ decoder.
 | Stuttered repetitions written out (part-word / whole word) | 48% / 60% | 83% / 78% |
 | Fillers ("अं") written out | 12% | 21% |
 
-**Information that text cannot carry: the audio route keeps it.** A linear probe (a simple
-classifier) was trained on each stage's output to tell stuttered clips from fluent ones. It used
-908 synthetic clips: each stuttered clip has a fluent version with the same sentence and voice.
+**The audio route also carries information that a plain transcript leaves out.** A linear probe (a
+simple classifier) was trained on each stage's output to tell stuttered clips from fluent ones. It
+used 908 synthetic clips: each stuttered clip has a fluent version with the same sentence and voice.
 Each probe was scored with 5-fold cross-validation, and a sentence never appeared in both training
 and test.
 
@@ -137,17 +143,23 @@ and test.
 |---|---|---|---|
 | Clip length only | 56% | 24% | 54% |
 | Cascade transcript (repeated-word / fragment / filler rule) | ~68% | n/a | ~5% |
+| Cascade transcript, a slightly better rule | 72% | n/a | 5% |
+| The same rule + a pause timer (any silence over about 0.7 s) | 84% | n/a | **99%** |
 | IndicConformer encoder output | 78% | 69% | 87% |
 | Bridge output = what Krutrim reads | 79% | 72% | 89% |
 | Inside Krutrim, layer 16 of 32 | **84%** | **79%** | 75% |
 | Inside Krutrim, last layer | 78% | 62% | 71% |
 
 **What this shows:**
-- For words and answers, a good cascade is at least as strong. This project does not claim to beat
-  it.
-- The bridge passes the stutter information on, and it is **stronger** in Krutrim's middle layers
-  than in the encoder. A silent block, which no transcript can show, is caught 75-89% of the time
-  from the vectors, against about 5% from the cascade's text.
+- For words and answers, a good cascade is at least as strong, and on everyday speech it is clearly
+  better. This project does not claim to beat it.
+- The bridge passes the stutter information on, and overall accuracy is **higher** in Krutrim's
+  middle layers than in the encoder (for blocks alone it is lower, 75% against 87%). A silent block,
+  which a plain transcript cannot show, is caught 71-89% of the time from the vectors, against
+  about 5% from the cascade's text.
+- **Catching these silent blocks does not need this model, though.** In this synthetic set they are
+  plain silence, so a simple pause timer catches 99% of them. Added to a transcript rule, it lifts
+  stuttered vs fluent from 72% to 84%, about the same as the best probe.
 - Krutrim represents more than it writes out. Training only ever asked it to match a clean text
   transcript, so it was never taught to say "the speaker repeated this word". That is the next
   step for the speech-pathology goal.
@@ -229,7 +241,7 @@ qsub -v BRIDGES="runs/p2d/best_bridge.pt" eval/eval_phase2.pbs
   Indian languages, built with speech-language pathologists. Then measure detection, severity
   scoring and feedback that supports therapy.
 - **Combine both routes.** Give Krutrim the recogniser's transcript *and* the audio vectors: the
-  cascade's word accuracy plus the information only audio carries.
+  cascade's word accuracy plus the information a plain transcript leaves out.
 - **Real recordings and human evaluation.** The spoken questions are synthetic and the judge is an
   LLM. A test set of real speakers, graded by people, is the next evaluation.
 - **More languages.** IndicConformer covers 22 Indian languages. Adding the other 13 needs training
