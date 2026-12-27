@@ -62,7 +62,8 @@ transcription WER is about 25%.
 
 ## Training
 
-Only the bridge is trained. It took three main stages, all on one shared NVIDIA L40:
+Only the bridge is trained. It took three main stages on a shared node with two NVIDIA L40s.
+Phase 1 used both GPUs, and the later stages used one:
 
 1. **Phase 1, alignment.** A freshly initialised bridge was trained so that Krutrim, given only
    the audio, writes out its transcript followed by the stop token:
@@ -170,7 +171,7 @@ the prompt.
 | Language named: answered instead of transcribed | 3% | 1% |
 | Language named: WER | 26.8% | 15.5% |
 
-**Stuttered speech:** 457 synthetic pairs of a stuttered clip and the same sentence spoken
+**Stuttered speech:** 454 synthetic pairs of a stuttered clip and the same sentence spoken
 fluently in the same voice.
 
 | Stutter type | WER (vs the fluent text) | WER on the fluent version | Stutter written out |
@@ -197,6 +198,10 @@ with its transcript fed to the same Krutrim.
 | Spoken questions: answer judged acceptable | 93% | 93% |
 | Repeats a spoken question instead of answering | 17% | 12% |
 | Stuttered repetitions written out (part-word / whole word) | 48% / 60% | 83% / 78% |
+
+The 309 spoken questions here are a slightly different draw from the held-out set than in the tables
+above, so this model's numbers differ a little: it repeats 17% of the questions instead of 18%, and
+its WER on transcribing them is 15.7% instead of 15.5%.
 
 **On words and answers, the cascade matches or beats this model**, and on everyday speech it is
 clearly better. The audio route does carry information that a plain transcript leaves out. Linear

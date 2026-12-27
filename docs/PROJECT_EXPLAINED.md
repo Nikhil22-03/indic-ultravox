@@ -169,7 +169,7 @@ All tests use greedy decoding and audio that was never used in training.
 | Repeating back | the main failure of Phase 1 | share of answers that just repeat the question |
 | Script | right language and writing system | share of outputs in the expected script |
 | Question transcription | the Phase 2d failure | 309 spoken questions with transcription prompts; WER and the share answered instead |
-| Stuttered speech | robustness for people who stutter | 457 synthetic pairs: the same sentence and voice, once with stutters (part-word, repeated word, filler, pause) and once fluent |
+| Stuttered speech | robustness for people who stutter | 454 synthetic pairs: the same sentence and voice, once with stutters (part-word, repeated word, filler, pause) and once fluent |
 
 **Be honest about what these numbers are:**
 - The judge is Krutrim itself, an LLM, not a human. Say "LLM-judged".

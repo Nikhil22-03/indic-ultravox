@@ -97,7 +97,7 @@ training used only read and synthetic speech.
 | Repeats the question instead of answering | 78% | 18% |
 | Asked to transcribe a question, answers it instead | n/a | 2% |
 
-**Stuttered speech** (457 synthetic pairs): stuttered questions are answered about as well as
+**Stuttered speech** (454 synthetic pairs): stuttered questions are answered about as well as
 fluent ones, and transcripts keep 48-60% of part-word and word repetitions. IndicConformer's own
 transcripts keep more; see the comparison below.
 
@@ -132,6 +132,9 @@ decoder.
 | Repeats a spoken question instead of answering | 17% | 12% |
 | Stuttered repetitions written out (part-word / whole word) | 48% / 60% | 83% / 78% |
 | Fillers ("अं") written out | 12% | 21% |
+
+The 309 spoken questions here are a slightly different draw from the held-out set than in the results
+above, which is why this model repeats 17% of them here and 18% there.
 
 **The audio route also carries information that a plain transcript leaves out.** A linear probe (a
 simple classifier) was trained on each stage's output to tell stuttered clips from fluent ones. It
